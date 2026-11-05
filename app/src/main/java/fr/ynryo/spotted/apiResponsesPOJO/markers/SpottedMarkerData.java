@@ -2,19 +2,41 @@ package fr.ynryo.spotted.apiResponsesPOJO.markers;
 
 import androidx.annotation.NonNull;
 
+import com.google.gson.annotations.SerializedName;
+
+import fr.ynryo.spotted.apiResponsesPOJO.vehicle.SpottedVehicleData;
+
 public class SpottedMarkerData {
+    @SerializedName("id")
     private String id;
+
+    @SerializedName(value = "lineNumber", alternate = {"lineId"})
     private String lineNumber;
+
+    @SerializedName("vehicleNumber")
     private String vehicleNumber;
-    private SpottedMarkerPosition position;
+
+    @SerializedName("fillColor")
     private String fillColor;
+
+    @SerializedName("color")
     private String color;
+
+    @SerializedName("position")
+    private SpottedMarkerPosition position;
+
+    @SerializedName("vehicle")
+    private SpottedVehicleData vehicle;
 
     public String getId() {
         return id;
     }
 
     public String getLineNumber() {
+        return lineNumber;
+    }
+
+    public String getLineId() {
         return lineNumber;
     }
 
@@ -32,6 +54,10 @@ public class SpottedMarkerData {
 
     public String getColor() {
         return color;
+    }
+
+    public SpottedVehicleData getVehicle() {
+        return vehicle;
     }
 
     public String getNetworkRef() {
@@ -55,7 +81,7 @@ public class SpottedMarkerData {
                 ", position=" + position +
                 ", fillColor='" + fillColor + '\'' +
                 ", color='" + color + '\'' +
-//                ", networkId=" + networkId +
+                ", vehicle=" + vehicle +
                 '}';
     }
 }

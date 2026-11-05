@@ -141,7 +141,7 @@ public class MarkerStop {
     }
 
     public boolean cantDropOff() {
-        return stopFlags.contains(StopFlag.NO_DROPOFF);
+        return stopFlags.contains(StopFlag.NO_DROP_OFF);
     }
 
     public boolean cantPickup() {

@@ -12,54 +12,40 @@ import fr.ynryo.spotted.genericMarkerDatas.StopType;
 public class SpottedStopDetails {
     @SerializedName("stopName")
     private String stopName;
-
     @SerializedName("stopOrder")
     private int stopOrder;
-
+    @SerializedName("stopRef")
+    private String stopRef;
     @SerializedName("stopUIC")
     private String stopUIC;
-
     @SerializedName("stopType")
-    private String stopType;
-
+    private StopType stopType;
     @SerializedName("arrivalAimedTime")
     private String arrivalAimedTime;
-
     @SerializedName("arrivalExpectedTime")
     private String arrivalExpectedTime;
-
     @SerializedName("arrivalTimeDifference")
     private Integer arrivalTimeDifference;
-
     @SerializedName("stopDuration")
     private Integer stopDuration;
-
     @SerializedName("departureAimedTime")
     private String departureAimedTime;
-
     @SerializedName("departureExpectedTime")
     private String departureExpectedTime;
-
     @SerializedName("departureTimeDifference")
     private Integer departureTimeDifference;
-
     @SerializedName("callStatus")
-    private String callStatus;
-
+    private StopStatus callStatus;
     @SerializedName("distanceTraveled")
     private double distanceTraveled;
-
     @SerializedName("latitude")
     private double latitude;
-
     @SerializedName("longitude")
     private double longitude;
-
     @SerializedName("platform")
     private SpottedStopPlatform platform;
-
     @SerializedName("flags")
-    private List<String> flags;
+    private List<StopFlag> stopFlags;
 
     public String getStopName() {
         return stopName;
@@ -69,22 +55,16 @@ public class SpottedStopDetails {
         return stopOrder;
     }
 
+    public String getStopRef() {
+        return stopRef;
+    }
+
     public String getStopUIC() {
         return stopUIC;
     }
 
     public StopType getStopType() {
-        switch (stopType) {
-            case "START":
-                return StopType.START;
-            case "INTERMEDIATE":
-                return StopType.INTERMEDIATE;
-            case "SPLIT":
-                return StopType.SPLIT;
-            case "END":
-                return StopType.END;
-        }
-        return StopType.INTERMEDIATE;
+        return stopType;
     }
 
     public String getArrivalAimedTime() {
@@ -116,15 +96,7 @@ public class SpottedStopDetails {
     }
 
     public StopStatus getCallStatus() {
-        switch (callStatus) {
-            case "SCHEDULED":
-                return StopStatus.SCHEDULED;
-            case "UNSCHEDULED":
-                return StopStatus.UNSCHEDULED;
-            case "SKIPPED":
-                return StopStatus.SKIPPED;
-        }
-        return StopStatus.SCHEDULED;
+        return callStatus;
     }
 
     public double getDistanceTraveled() {
@@ -144,17 +116,6 @@ public class SpottedStopDetails {
     }
 
     public List<StopFlag> getFlags() {
-        List<StopFlag> stopFlags = new ArrayList<>();
-        for (String flag : flags) {
-            switch (flag) {
-                case "NO_PICKUP":
-                    stopFlags.add(StopFlag.NO_PICKUP);
-                case "NO_DROPOFF":
-                    stopFlags.add(StopFlag.NO_DROPOFF);
-                default:
-                    stopFlags.add(StopFlag.BOTH);
-            }
-        }
         return stopFlags;
     }
 }

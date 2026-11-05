@@ -10,10 +10,8 @@ import java.util.List;
 public class SpottedPathResponse {
     @SerializedName("id")
     private String id;
-
     @SerializedName("segments")
     private List<List<SpottedPathPoint>> segments;
-
     @SerializedName("deviatedSegments")
     private List<List<SpottedPathPoint>> deviatedSegments;
 
