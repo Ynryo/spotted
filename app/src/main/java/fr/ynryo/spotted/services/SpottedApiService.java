@@ -1,6 +1,12 @@
 package fr.ynryo.spotted.services;
 
+import java.util.List;
+
+import fr.ynryo.spotted.apiResponsesPOJO.journey.SpottedJourneyDetails;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkersResponse;
+import fr.ynryo.spotted.apiResponsesPOJO.network.SpottedNetworkData;
+import fr.ynryo.spotted.apiResponsesPOJO.path.SpottedPathResponse;
+import fr.ynryo.spotted.apiResponsesPOJO.region.SpottedRegionData;
 import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
@@ -31,7 +37,7 @@ public interface SpottedApiService {
      * @param journeyId Identifiant unique du trajet (url-encodé)
      */
     @GET("journeys/{journeyId}")
-    Call<fr.ynryo.spotted.apiResponsesPOJO.journey.SpottedJourneyDetails> getJourneyDetails(
+    Call<SpottedJourneyDetails> getJourneyDetails(
             @retrofit2.http.Path(value = "journeyId", encoded = true) String journeyId
     );
 
@@ -41,7 +47,13 @@ public interface SpottedApiService {
      * @param pathRef Identifiant unique de la route / chemin (url-encodé)
      */
     @GET("paths/{pathRef}")
-    Call<fr.ynryo.spotted.apiResponsesPOJO.path.SpottedPathResponse> getPath(
+    Call<SpottedPathResponse> getPath(
             @retrofit2.http.Path(value = "pathRef", encoded = true) String pathRef
     );
+
+    @GET("networks")
+    Call<List<SpottedNetworkData>> getNetworks();
+
+    @GET("regions")
+    Call<List<SpottedRegionData>> getRegions();
 }
