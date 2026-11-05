@@ -10,6 +10,7 @@ import java.util.List;
 import fr.ynryo.spotted.apiResponsesPOJO.journey.SpottedJourneyDetails;
 import fr.ynryo.spotted.apiResponsesPOJO.journey.SpottedStopDetails;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkerData;
+import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkerUnit;
 import fr.ynryo.spotted.apiResponsesPOJO.path.SpottedPathPoint;
 import fr.ynryo.spotted.utils.Time;
 
@@ -29,6 +30,7 @@ public class MarkerStandardized {
     private double latitude = 0.0;
     private double longitude = 0.0;
     private float bearing = 0.0f;
+    private StopPositionType positionType;
 
     // ==================== DONNÉES DE VOYAGE ====================
     private String destination = "";
@@ -45,7 +47,7 @@ public class MarkerStandardized {
 
     // ==================== VÉHICULE ====================
     private String vehicleId = "";
-    private int vehicleNumber = 0;
+    private String vehicleNumber = "";
     private String vehicleDesignation = "";
     private String vehicleTcId = "";
     private String vehicleTypeStr = "";
@@ -63,9 +65,9 @@ public class MarkerStandardized {
     private Time lastUpdatedAt;
     private boolean detailsLoaded = false;
 
-    // ==================== SI TRAIN EN UM ====================
-    private MarkerStandardized umA;
-    private MarkerStandardized umB;
+    // ==================== UNITÉS MULTIPLES (UM) ====================
+    private List<SpottedMarkerUnit> units = new ArrayList<>();
+    private List<String> coupledUnits = new ArrayList<>();
 
     private final static String TAG = "MarkerStandardized";
 
@@ -90,10 +92,17 @@ public class MarkerStandardized {
             marker.latitude = markerData.getPosition().getLatitude();
             marker.longitude = markerData.getPosition().getLongitude();
             marker.bearing = markerData.getPosition().getBearing();
+            marker.positionType = markerData.getPosition().getType();
+            marker.atStop = markerData.getPosition().isAtStop();
+            marker.distanceTraveled = markerData.getPosition().getDistanceTraveled();
         }
 
         marker.textColor = markerData.getColor();
         marker.fillColor = markerData.getFillColor();
+
+        if (markerData.getUnits() != null) {
+            marker.units = new ArrayList<>(markerData.getUnits());
+        }
 
         marker.createdAt = Time.now();
         marker.lastUpdatedAt = Time.now();
@@ -107,86 +116,89 @@ public class MarkerStandardized {
         this.id = journeyDetails.getId();
         this.destination = journeyDetails.getDestination();
 
-        if (journeyDetails.getLine() == null) {
+        if (journeyDetails.getCoupledUnits() != null) {
+            this.coupledUnits = new ArrayList<>(journeyDetails.getCoupledUnits());
+        }
+
+        if (journeyDetails.getLine() != null) {
             this.lineId = journeyDetails.getLine().getId();
             this.lineNumber = journeyDetails.getLine().getLineNumber();
         }
 
-        if (journeyDetails.getNetwork() == null) {
+        if (journeyDetails.getNetwork() != null) {
             this.networkId = journeyDetails.getNetwork().getId();
             this.networkRef = journeyDetails.getNetwork().getRef();
             this.networkName = journeyDetails.getNetwork().getName();
             this.networkLogoHref = journeyDetails.getNetwork().getLogoHref();
         }
 
-        if (journeyDetails.getPosition() == null) {
+        if (journeyDetails.getPosition() != null) {
             this.latitude = journeyDetails.getPosition().getLatitude();
             this.longitude = journeyDetails.getPosition().getLongitude();
             this.bearing = journeyDetails.getPosition().getBearing();
             this.distanceTraveled = journeyDetails.getPosition().getDistanceTraveled();
             this.atStop = journeyDetails.getPosition().isAtStop();
-        }
-
-        if (journeyDetails.getPath() == null) {
-            this.pathRef = journeyDetails.getPath().getId();
-            this.pathSegments = journeyDetails.getPath().getSegments();
-            this.pathDeviated = journeyDetails.getPath().getDeviatedSegments();
-        }
-
-        if (journeyDetails.getStops() == null || journeyDetails.getStops().isEmpty()) return;
-        this.stops.clear();
-
-        for (int i = 0; i < journeyDetails.getStops().size(); i++) {
-            SpottedStopDetails stopDetails = journeyDetails.getStops().get(i);
-
-            String rawAimed = stopDetails.getDepartureAimedTime() != null ? stopDetails.getDepartureAimedTime() : stopDetails.getArrivalAimedTime();
-            String rawExpected = stopDetails.getDepartureExpectedTime() != null ? stopDetails.getDepartureExpectedTime() : stopDetails.getArrivalExpectedTime();
-
-            Time aimedTime = Time.parse(rawAimed);
-            Time expectedTime = Time.parse(rawExpected);
-            boolean isRealtime = expectedTime != null;
-
-            Long delay = null;
-            if (stopDetails.getDepartureTimeDifference() != null)
-                delay = stopDetails.getDepartureTimeDifference().longValue();
-            else if (stopDetails.getArrivalTimeDifference() != null)
-                delay = stopDetails.getArrivalTimeDifference().longValue();
-            else delay = Time.calculateDelayMinutes(aimedTime, expectedTime);
-
-            String stopRef = stopDetails.getStopUIC();
-            if (stopRef == null || stopRef.isEmpty()) stopRef = stopDetails.getStopName();
-
-            MarkerStop stop = new MarkerStop(
-                    stopRef,
-                    stopDetails.getStopName(),
-                    delay,
-                    isRealtime ? expectedTime : aimedTime,
-                    isRealtime, stopDetails.getStopOrder(),
-                    stopDetails.getLongitude(),
-                    stopDetails.getLatitude(),
-                    stopDetails.getDistanceTraveled(),
-                    stopDetails.getStopType(),
-                    stopDetails.getCallStatus(),
-                    stopDetails.getFlags(),
-                    this
-            );
-
-            if (aimedTime != null || expectedTime != null) {
-                Time arrTime = Time.parse(stopDetails.getArrivalExpectedTime() != null ? stopDetails.getArrivalExpectedTime() : stopDetails.getArrivalAimedTime());
-                stop.setArrivalTime(arrTime != null ? arrTime : (isRealtime ? expectedTime : aimedTime));
-            }
-
-            if (stopDetails.getPlatform() != null && stopDetails.getPlatform().getName() != null) {
-                stop.setPlatform(
-                        new MarkerStopPlatform(stopDetails.getPlatform().getName(), stopRef, (int) stopDetails.getPlatform().getPercentage())
-                );
-            }
-
-            this.stops.add(stop);
+            this.positionType = journeyDetails.getPosition().getType();
         }
 
         if (journeyDetails.getPath() != null) {
+            this.pathRef = journeyDetails.getPath().getId();
+            this.pathSegments = journeyDetails.getPath().getSegments();
+            this.pathDeviated = journeyDetails.getPath().getDeviatedSegments();
             this.setMarkerDataRoute(journeyDetails.getPath());
+        }
+
+        if (journeyDetails.getStops() != null && !journeyDetails.getStops().isEmpty()) {
+            this.stops.clear();
+
+            for (int i = 0; i < journeyDetails.getStops().size(); i++) {
+                SpottedStopDetails stopDetails = journeyDetails.getStops().get(i);
+
+                String rawAimed = stopDetails.getDepartureAimedTime() != null ? stopDetails.getDepartureAimedTime() : stopDetails.getArrivalAimedTime();
+                String rawExpected = stopDetails.getDepartureExpectedTime() != null ? stopDetails.getDepartureExpectedTime() : stopDetails.getArrivalExpectedTime();
+
+                Time aimedTime = Time.parse(rawAimed);
+                Time expectedTime = Time.parse(rawExpected);
+                boolean isRealtime = expectedTime != null;
+
+                Long delay = null;
+                if (stopDetails.getDepartureTimeDifference() != null)
+                    delay = stopDetails.getDepartureTimeDifference().longValue();
+                else if (stopDetails.getArrivalTimeDifference() != null)
+                    delay = stopDetails.getArrivalTimeDifference().longValue();
+                else delay = Time.calculateDelayMinutes(aimedTime, expectedTime);
+
+                String stopRef = stopDetails.getStopUIC();
+                if (stopRef == null || stopRef.isEmpty()) stopRef = stopDetails.getStopName();
+
+                MarkerStop stop = new MarkerStop(
+                        stopRef,
+                        stopDetails.getStopName(),
+                        delay,
+                        isRealtime ? expectedTime : aimedTime,
+                        isRealtime, stopDetails.getStopOrder(),
+                        stopDetails.getLongitude(),
+                        stopDetails.getLatitude(),
+                        stopDetails.getDistanceTraveled(),
+                        stopDetails.getStopType(),
+                        stopDetails.getCallStatus(),
+                        stopDetails.getFlags(),
+                        this
+                );
+
+                if (aimedTime != null || expectedTime != null) {
+                    Time arrTime = Time.parse(stopDetails.getArrivalExpectedTime() != null ? stopDetails.getArrivalExpectedTime() : stopDetails.getArrivalAimedTime());
+                    stop.setArrivalTime(arrTime != null ? arrTime : (isRealtime ? expectedTime : aimedTime));
+                }
+
+                if (stopDetails.getPlatform() != null && stopDetails.getPlatform().getName() != null) {
+                    stop.setPlatform(
+                            new MarkerStopPlatform(stopDetails.getPlatform().getName(), stopRef, (int) stopDetails.getPlatform().getPercentage())
+                    );
+                }
+
+                this.stops.add(stop);
+            }
         }
 
         if (journeyDetails.getVehicle() != null) {
@@ -248,21 +260,19 @@ public class MarkerStandardized {
         return bearing;
     }
 
+    public StopPositionType getPositionType() {
+        return positionType;
+    }
+
     public String getDestination() {
         return destination;
     }
 
     public String getPathRef() {
-        if (isUm() && umA != null && (pathRef == null || pathRef.isEmpty())) {
-            return umA.getPathRef();
-        }
         return pathRef;
     }
 
     public List<MarkerStop> getStops() {
-        if (isUm() && umA != null && (stops == null || stops.isEmpty())) {
-            return umA.getStops();
-        }
         return stops != null ? stops : new ArrayList<>();
     }
 
@@ -308,19 +318,19 @@ public class MarkerStandardized {
         return lastUpdatedAt;
     }
 
-    public MarkerStandardized getUmA() {
-        return umA;
+    public List<SpottedMarkerUnit> getUnits() {
+        return units != null ? units : new ArrayList<>();
     }
 
-    public MarkerStandardized getUmB() {
-        return umB;
+    public List<String> getCoupledUnits() {
+        return coupledUnits != null ? coupledUnits : new ArrayList<>();
     }
 
     public String getVehicleId() {
         return vehicleId;
     }
 
-    public int getVehicleNumber() {
+    public String getVehicleNumber() {
         return vehicleNumber;
     }
 
@@ -396,6 +406,10 @@ public class MarkerStandardized {
         this.lastUpdatedAt = Time.now();
     }
 
+    public void setPositionType(StopPositionType positionType) {
+        this.positionType = positionType;
+    }
+
     public void updatePosition(double newLatitude, double newLongitude, float newBearing) {
         this.latitude = newLatitude;
         this.longitude = newLongitude;
@@ -436,17 +450,12 @@ public class MarkerStandardized {
         this.detailsLoaded = detailsLoaded;
     }
 
-    public void setUmA(MarkerStandardized umA) {
-        this.umA = umA;
+    public void setUnits(List<SpottedMarkerUnit> units) {
+        this.units = units != null ? units : new ArrayList<>();
     }
 
-    public void setUmB(MarkerStandardized umB) {
-        this.umB = umB;
-    }
-
-    public void setUmPair(MarkerStandardized umA, MarkerStandardized umB) {
-        this.setUmA(umA);
-        this.setUmB(umB);
+    public void setCoupledUnits(List<String> coupledUnits) {
+        this.coupledUnits = coupledUnits != null ? coupledUnits : new ArrayList<>();
     }
 
     // ==================== MÉTHODES D'ÉTAT & UTILITAIRES ====================
@@ -459,7 +468,7 @@ public class MarkerStandardized {
     }
 
     public boolean isUm() {
-        return isTrain() && umA != null && umB != null;
+        return (units != null && units.size() > 1) || (coupledUnits != null && !coupledUnits.isEmpty());
     }
 
     @NonNull
@@ -479,8 +488,7 @@ public class MarkerStandardized {
                 ", createdAt=" + createdAt +
                 ", lastUpdatedAt=" + lastUpdatedAt +
                 ", detailsLoaded=" + detailsLoaded +
-                ", umA=" + (umA != null ? umA.getId() : "null") +
-                ", umB=" + (umB != null ? umB.getId() : "null") +
+                ", isUm=" + isUm() +
                 '}';
     }
 }

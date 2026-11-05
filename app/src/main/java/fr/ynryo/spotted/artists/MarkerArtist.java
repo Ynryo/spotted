@@ -41,7 +41,6 @@ import fr.ynryo.spotted.R;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.managers.FetchingManager;
 import fr.ynryo.spotted.managers.FollowManager;
-import fr.ynryo.spotted.managers.um.TrainUmDetector;
 
 public class MarkerArtist {
     private static final String TAG = "MarkerArtist";
@@ -82,7 +81,7 @@ public class MarkerArtist {
     public void showMarkers(List<MarkerStandardized> markerStandardizedList) {
         if (googleMap == null || markerStandardizedList == null) return;
 
-        List<MarkerStandardized> displayList = TrainUmDetector.filterUm(markerStandardizedList);
+        List<MarkerStandardized> displayList = markerStandardizedList;
 
         Set<String> fetchedMarkerIds = new HashSet<>();
         for (MarkerStandardized fetchedMarkerStandardized : displayList) { //on met tout les markers dans une liste
