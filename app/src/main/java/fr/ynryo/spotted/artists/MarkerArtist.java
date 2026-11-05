@@ -131,7 +131,7 @@ public class MarkerArtist {
                     animateMarker(existingMarker, fetchedMarkerStandardized, position, followManager.isFollowing(id));
 
                     MarkerStandardized oldData = (MarkerStandardized) existingMarker.getTag();
-                    if (oldData == null || !Objects.equals(oldData.getFillColor(), fetchedMarkerStandardized.getFillColor()) || !Objects.equals(oldData.getLineId(), fetchedMarkerStandardized.getLineId()) || Math.abs(oldData.getBearing() - fetchedMarkerStandardized.getBearing()) > 5) {
+                    if (oldData == null || !Objects.equals(oldData.getFillColor(), fetchedMarkerStandardized.getFillColor()) || !Objects.equals(oldData.getLineNumber(), fetchedMarkerStandardized.getLineNumber()) || Math.abs(oldData.getBearing() - fetchedMarkerStandardized.getBearing()) > 5) {
                         existingMarker.setIcon(createMarkerBitmapDescriptor(fetchedMarkerStandardized, mapRotation, followManager.isFollowing(id)));
                     }
 
@@ -255,7 +255,7 @@ public class MarkerArtist {
 
 
     public BitmapDescriptor createMarkerBitmapDescriptor(MarkerStandardized markerStandardized, float mapRotation, boolean shouldFollow) {
-        String cacheKey = (markerStandardized.isUm() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineId() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
+        String cacheKey = (markerStandardized.isUm() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineNumber() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
 //        Log.d(TAG, "cacheKey=" + cacheKey + " isUm=" + markerStandardized.isUm() + " cacheHit=" + markerIconCache.containsKey(cacheKey));
 
         if (markerIconCache.containsKey(cacheKey)) {
