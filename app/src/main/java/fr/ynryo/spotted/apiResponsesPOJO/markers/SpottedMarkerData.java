@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.annotations.SerializedName;
 
-import fr.ynryo.spotted.apiResponsesPOJO.vehicle.SpottedVehicleData;
+import java.util.List;
 
 public class SpottedMarkerData {
     @SerializedName("id")
@@ -25,8 +25,8 @@ public class SpottedMarkerData {
     @SerializedName("position")
     private SpottedMarkerPosition position;
 
-    @SerializedName("vehicle")
-    private SpottedVehicleData vehicle;
+    @SerializedName("units")
+    private List<SpottedMarkerUnit> units;
 
     public String getId() {
         return id;
@@ -49,15 +49,31 @@ public class SpottedMarkerData {
     }
 
     public String getFillColor() {
-        return fillColor;
+        if (fillColor != null && !fillColor.isEmpty()) {
+            return fillColor;
+        }
+        if (units != null && !units.isEmpty() && units.get(0).getFillColor() != null) {
+            return units.get(0).getFillColor();
+        }
+        return "#424242";
     }
 
     public String getColor() {
-        return color;
+        if (color != null && !color.isEmpty()) {
+            return color;
+        }
+        if (units != null && !units.isEmpty() && units.get(0).getColor() != null) {
+            return units.get(0).getColor();
+        }
+        return "#FFFFFF";
     }
 
-    public SpottedVehicleData getVehicle() {
-        return vehicle;
+    public List<SpottedMarkerUnit> getUnits() {
+        return units;
+    }
+
+    public boolean isUm() {
+        return units != null && units.size() > 1;
     }
 
     public String getNetworkRef() {
@@ -81,7 +97,7 @@ public class SpottedMarkerData {
                 ", position=" + position +
                 ", fillColor='" + fillColor + '\'' +
                 ", color='" + color + '\'' +
-                ", vehicle=" + vehicle +
+                ", units=" + units +
                 '}';
     }
 }

@@ -19,6 +19,8 @@ public class SpottedMarkerPosition {
     private float distanceTraveled;
     @SerializedName("type")
     private StopPositionType type;
+    @SerializedName("recordedAt")
+    private String recordedAt;
 
     public double getLatitude() {
         return latitude;
@@ -44,6 +46,10 @@ public class SpottedMarkerPosition {
         return type;
     }
 
+    public String getRecordedAt() {
+        return recordedAt;
+    }
+
     @NonNull
     @Override
     public String toString() {
@@ -54,6 +60,7 @@ public class SpottedMarkerPosition {
                 ", atStop=" + atStop +
                 ", distanceTraveled=" + distanceTraveled +
                 ", type=" + type +
+                ", recordedAt='" + recordedAt + '\'' +
                 '}';
     }
 }

@@ -24,6 +24,9 @@ public class SpottedJourneyDetails {
     @SerializedName("destination")
     private String destination;
 
+    @SerializedName("coupledUnits")
+    private List<String> coupledUnits;
+
     @SerializedName("serviceDate")
     private String serviceDate;
 
@@ -64,6 +67,10 @@ public class SpottedJourneyDetails {
 
     public String getDestination() {
         return destination;
+    }
+
+    public List<String> getCoupledUnits() {
+        return coupledUnits;
     }
 
     public String getServiceDate() {
@@ -113,6 +120,7 @@ public class SpottedJourneyDetails {
                 "id='" + id + '\'' +
                 ", line=" + line +
                 ", destination='" + destination + '\'' +
+                ", coupledUnits=" + coupledUnits +
                 ", serviceDate='" + serviceDate + '\'' +
                 ", occupancy=" + occupancy +
                 ", wheelchairAccessibility=" + wheelchairAccessibility +

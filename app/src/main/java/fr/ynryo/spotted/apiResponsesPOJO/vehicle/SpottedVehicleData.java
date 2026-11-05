@@ -8,7 +8,7 @@ public class SpottedVehicleData {
     @SerializedName("id")
     private String id;
     @SerializedName("number")
-    private int number;
+    private String number;
     @SerializedName("designation")
     private String designation;
     @SerializedName("tcId")
@@ -24,7 +24,7 @@ public class SpottedVehicleData {
         return id;
     }
 
-    public int getNumber() {
+    public String getNumber() {
         return number;
     }
 
