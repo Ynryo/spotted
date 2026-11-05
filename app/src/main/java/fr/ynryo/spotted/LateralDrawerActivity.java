@@ -481,10 +481,16 @@ public class LateralDrawerActivity {
      * @return true si le réseau est visible, false sinon
      */
     public boolean isNetworkVisible(String networkRef) {
+        if (networkRef == null || networkRef.isEmpty()) {
+            return true;
+        }
         if (filters.isEmpty()) {
-            return saveManager != null && saveManager.loadNetworkFilter(networkRef);
+            return saveManager == null || saveManager.loadNetworkFilter(networkRef);
         }
         Boolean networkVisibility = filters.get(networkRef);
-        return networkVisibility != null && networkVisibility;
+        if (networkVisibility == null) {
+            return saveManager == null || saveManager.loadNetworkFilter(networkRef);
+        }
+        return networkVisibility;
     }
 }
