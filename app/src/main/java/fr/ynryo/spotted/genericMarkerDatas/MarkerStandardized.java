@@ -30,7 +30,7 @@ public class MarkerStandardized {
     private double latitude = 0.0;
     private double longitude = 0.0;
     private float bearing = 0.0f;
-    private StopPositionType positionType;
+    private JourneyTrackingType positionType;
 
     // ==================== DONNÉES DE VOYAGE ====================
     private String destination = "";
@@ -260,7 +260,7 @@ public class MarkerStandardized {
         return bearing;
     }
 
-    public StopPositionType getPositionType() {
+    public JourneyTrackingType getPositionType() {
         return positionType;
     }
 
@@ -406,7 +406,7 @@ public class MarkerStandardized {
         this.lastUpdatedAt = Time.now();
     }
 
-    public void setPositionType(StopPositionType positionType) {
+    public void setPositionType(JourneyTrackingType positionType) {
         this.positionType = positionType;
     }
 

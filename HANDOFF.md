@@ -1,38 +1,60 @@
 # Handoff - Spotted Android
 
 ## 1. Objectif global & Contexte
-Refactorisation de la couche API et du modèle de données des marqueurs (`MarkerStandardized`) pour migrer définitivement de l'ancienne API BusTracker vers la nouvelle API Spotted standardisée (`https://api.spotted.ynryo.fr/v1/`).
-Délégation de la détection et de la gestion des Unités Multiples (UM) au backend Symfony (`spotted-api`) et simplification de l'application Android en client léger.
 
-- **Branche courante** : `refactor/marker-standardized-spotted-api`
+Refonte et dynamisation du badge de tracking / télémétrie des véhicules (`little_badge.xml` et
+`JourneyTrackingType`) dans la fiche détaillée du véhicule (`MarkerStopsDetailActivity`).
+Affichage dynamique selon le type de positionnement : GPS (vert, satellite), Calculé (orange,
+réticule de visée), Théorique (rouge, horloge analogique).
+
+- **Branche courante** : `feature/journey-tracking-badge`
 - **Branche cible** : `develop`
+- **Précédent jalon** : `refactor/marker-standardized-spotted-api` mergé avec succès dans `develop`.
+- **todoMatic** : Projet ID 9 (Catégorie `code_perso`)
 
 ---
 
 ## 2. Travail accompli
-- **Alignement des POJO sur `spotted-api`** (`fd25755`) :
-  - Création de `SpottedMarkerUnit.java` pour modéliser le tableau `units[]` d'un marqueur (`id`, `lineNumber`, `color`, `fillColor`).
-  - `SpottedMarkerData` : support de `units[]`, repli dynamique des couleurs `getFillColor()` / `getColor()` sur la première unité, ajout de `isUm()`.
-  - `SpottedJourneyDetails` : ajout du champ `coupledUnits` (IDs des rames couplées).
-  - `SpottedMarkerPosition` : ajout du champ `recordedAt`.
-  - `StopPositionType` : support de l'orthographe alternative `THEORETICAL`.
-  - `SpottedVehicleData` : matricule `number` passé en `String` (au lieu de `int`) pour correspondre au backend.
-- **Suppression du calcul/assemblage UM côté client** (`1e0beba`) :
-  - Suppression complète du package `fr.ynryo.spotted.managers.um` (`TrainUmDetector`, `TrainUmAssembler`, `TrainUmTimelineRow`, `TimelineRowType`).
-  - Suppression de l'algorithme $O(n^2)$ de détection spatiale dans `MarkerArtist`.
-  - Suppression des anciens layouts XML et drawables inutilisés (`timeline_um_merge.xml`, `timeline_um_split.xml`, `timeline_um_stop.xml`, etc.).
-  - `MarkerStandardized` : suppression des attributs `umA`/`umB`, ajout de `units` et `coupledUnits`, correction des 4 tests d'inversion `== null` en `!= null` dans `setJourneyDetails()`.
-- **Validation** :
-  - Compilation Java debug validée avec succès via Gradle (`BUILD SUCCESSFUL in 59s`).
+
+- **Fusion Git Flow** :
+    - `refactor/marker-standardized-spotted-api` a été mergé dans `develop` sans conflit via
+      `--no-ff`.
+    - Création de la nouvelle branche de fonctionnalité `feature/journey-tracking-badge` depuis
+      `develop`.
+- **Nouveau modèle `JourneyTrackingType`** :
+    - Remplacement de l'ancien `StopPositionType` par `JourneyTrackingType`.
+    - Enum auto-portant contenant libellé (`getLabel()`), couleur dynamique (`getColor()`), et
+      ressource d'icône (`getIconRessouce()`).
+    - Support de `GPS` (`#2EA235`, `icon_satellite`), `COMPUTED` (`#FC9403`, `icon_track_changes`),
+      `THEORETICAL` (`#D10E00`, `icon_nest_clock_farsight_analog`) et repli `UNKNOWN`.
+    - Tolérance aux variations JSON du backend avec
+      `@SerializedName(value = "THEORETICAL", alternate = {"THEORICAL"})`.
+    - Mise à jour de `SpottedMarkerPosition` et `MarkerStandardized`.
+- **Layout & Assets (`little_badge.xml`)** :
+    - Remplacement de `gps_position_type_badge.xml` par le layout modulaire `little_badge.xml`.
+    - Ajout des identifiants `badgeIcon` (`ImageView`) et `badgeText` (`TextView`).
+    - Importation des vecteurs Material Icons `icon_track_changes.xml` et
+      `icon_nest_clock_farsight_analog.xml`.
+    - Inclusion de `little_badge` dans l'en-tête `tvLigneRow` de `vehicle_details.xml`.
+- **Logique dynamique dans `MarkerStopsDetailActivity.java`** :
+    - Implémentation sécurisée de `setupTrackingTypeBadge(view, markerStandardized)` :
+        - Tolérance aux pannes : masqué (`GONE`) si `trackingType == null`.
+        - Tinting propre du background avec `.mutate().setTint(...)`.
+        - Mise à jour du texte (`tvBadge.setText(...)`) et de l'icône
+          (`ivBadge.setImageResource(...)`).
+        - Appels à l'ouverture initiale de l'en-tête et lors de la réception des détails complets.
 
 ---
 
 ## 3. Prochaines étapes immédiates
-1. Tester le comportement de l'application sur émulateur ou appareil physique :
-   - Affichage des marqueurs de train / bus / tram.
-   - Vérification visuelle du rendu des UM (icône double `marker_um` conservée).
-   - Ouverture de la fiche détaillée d'un véhicule (`MarkerStopsDetailActivity`).
-2. Préparer la Pull Request de `refactor/marker-standardized-spotted-api` vers `develop`.
+
+1. **Validation visuelle sur émulateur ou device** :
+    - Vérifier l'affichage du badge pour les différents types de véhicules (GPS, Calculé,
+      Théorique).
+    - Vérifier le repli propre lorsque la position n'a pas de télémétrie.
+2. **Commit & Push** :
+    - Committer l'ensemble des fichiers sur `feature/journey-tracking-badge`.
+    - `git push origin feature/journey-tracking-badge`.
 
 ---
 
@@ -40,12 +62,12 @@ Délégation de la détection et de la gestion des Unités Multiples (UM) au bac
 - **Commandes utiles** :
   ```powershell
   # Compilation debug
-  $env:JAVA_HOME = "C:\Users\Ynryo\AppData\Local\Programs\Android Studio\jbr"
+  $env:JAVA_HOME = "$env:LOCALAPPDATA\Programs\Android Studio\jbr"
   ./gradlew compileDebugJavaWithJavac --no-daemon
 
-  # Assemblage APK debug complet
-  ./gradlew assembleDebug --no-daemon
+  # Tests unitaires
+  ./gradlew testDebugUnitTest --no-daemon
 
-  # Historique des commits de la branche
-  git log develop..HEAD --oneline
+  # Statut Git
+  git status
   ```

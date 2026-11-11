@@ -38,11 +38,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.ynryo.spotted.artists.MarkerArtist;
+import fr.ynryo.spotted.genericMarkerDatas.JourneyTrackingType;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStop;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStopPlatform;
 import fr.ynryo.spotted.genericMarkerDatas.StopStatus;
-import fr.ynryo.spotted.genericMarkerDatas.StopType;
 import fr.ynryo.spotted.glideModule.SvgLoader;
 import fr.ynryo.spotted.managers.FetchingManager;
 import fr.ynryo.spotted.utils.Time;
@@ -161,6 +161,36 @@ public class MarkerStopsDetailActivity {
         bg.setColor(fillColor);
         tvLigne.setBackground(bg);
         tvLigne.setTextColor(textColor);
+
+        setupTrackingTypeBadge(view, markerStandardized);
+    }
+
+    private void setupTrackingTypeBadge(View view, MarkerStandardized markerStandardized) {
+        View badge = view.findViewById(R.id.badgeGps);
+        if (badge == null) return;
+
+        JourneyTrackingType trackingType = markerStandardized != null ? markerStandardized.getPositionType() : null;
+
+        if (trackingType == null) {
+            badge.setVisibility(View.GONE);
+            return;
+        }
+
+        badge.setVisibility(View.VISIBLE);
+
+        if (badge.getBackground() != null) {
+            badge.getBackground().mutate().setTint(trackingType.getColor());
+        }
+
+        TextView tvBadge = badge.findViewById(R.id.badgeText);
+        if (tvBadge != null) {
+            tvBadge.setText(trackingType.getLabel());
+        }
+
+        ImageView ivBadge = badge.findViewById(R.id.badgeIcon);
+        if (ivBadge != null && trackingType.getIconRessouce() != 0) {
+            ivBadge.setImageResource(trackingType.getIconRessouce());
+        }
     }
 
     private void setupLoader(View view, MarkerStandardized markerStandardized) {
@@ -252,6 +282,7 @@ public class MarkerStopsDetailActivity {
         context.getFavoriteManager().setFavoriteButton(view.findViewById(R.id.favoriteButton), markerStandardized);
 
         setupDestinationText(view, markerStandardized);
+        setupTrackingTypeBadge(view, markerStandardized);
         setupStopsList(view, markerStandardized);
     }
 
