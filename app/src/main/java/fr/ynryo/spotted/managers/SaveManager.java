@@ -42,7 +42,7 @@ public class SaveManager {
 
     public boolean loadNetworkFilter(String networkRef) {
         String key = KEY_PREFIX_NETWORK + networkRef;
-        return prefs.getBoolean(key, false);
+        return prefs.getBoolean(key, true);
     }
 
     public void saveAllNetworksVisibility(List<String> networkRefs, boolean isVisible) {

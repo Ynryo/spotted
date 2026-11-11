@@ -3,13 +3,13 @@ package fr.ynryo.spotted.apiResponsesPOJO.path;
 import com.google.gson.annotations.SerializedName;
 
 public class SpottedPathPoint {
-    @SerializedName("latitude")
+    @SerializedName(value = "lat", alternate = {"latitude"})
     private double latitude;
 
-    @SerializedName("longitude")
+    @SerializedName(value = "long", alternate = {"longitude", "lon", "lng"})
     private double longitude;
 
-    @SerializedName("distance")
+    @SerializedName(value = "dist", alternate = {"distance"})
     private Double distance;
 
     public SpottedPathPoint() {

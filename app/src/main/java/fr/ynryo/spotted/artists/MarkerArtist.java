@@ -41,7 +41,6 @@ import fr.ynryo.spotted.R;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.managers.FetchingManager;
 import fr.ynryo.spotted.managers.FollowManager;
-import fr.ynryo.spotted.managers.um.TrainUmDetector;
 
 public class MarkerArtist {
     private static final String TAG = "MarkerArtist";
@@ -82,7 +81,7 @@ public class MarkerArtist {
     public void showMarkers(List<MarkerStandardized> markerStandardizedList) {
         if (googleMap == null || markerStandardizedList == null) return;
 
-        List<MarkerStandardized> displayList = TrainUmDetector.filterUm(markerStandardizedList);
+        List<MarkerStandardized> displayList = markerStandardizedList;
 
         Set<String> fetchedMarkerIds = new HashSet<>();
         for (MarkerStandardized fetchedMarkerStandardized : displayList) { //on met tout les markers dans une liste
@@ -131,7 +130,7 @@ public class MarkerArtist {
                     animateMarker(existingMarker, fetchedMarkerStandardized, position, followManager.isFollowing(id));
 
                     MarkerStandardized oldData = (MarkerStandardized) existingMarker.getTag();
-                    if (oldData == null || !Objects.equals(oldData.getFillColor(), fetchedMarkerStandardized.getFillColor()) || !Objects.equals(oldData.getLineId(), fetchedMarkerStandardized.getLineId()) || Math.abs(oldData.getBearing() - fetchedMarkerStandardized.getBearing()) > 5) {
+                    if (oldData == null || !Objects.equals(oldData.getFillColor(), fetchedMarkerStandardized.getFillColor()) || !Objects.equals(oldData.getLineNumber(), fetchedMarkerStandardized.getLineNumber()) || Math.abs(oldData.getBearing() - fetchedMarkerStandardized.getBearing()) > 5) {
                         existingMarker.setIcon(createMarkerBitmapDescriptor(fetchedMarkerStandardized, mapRotation, followManager.isFollowing(id)));
                     }
 
@@ -255,7 +254,7 @@ public class MarkerArtist {
 
 
     public BitmapDescriptor createMarkerBitmapDescriptor(MarkerStandardized markerStandardized, float mapRotation, boolean shouldFollow) {
-        String cacheKey = (markerStandardized.isUm() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineId() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
+        String cacheKey = (markerStandardized.isUm() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineNumber() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
 //        Log.d(TAG, "cacheKey=" + cacheKey + " isUm=" + markerStandardized.isUm() + " cacheHit=" + markerIconCache.containsKey(cacheKey));
 
         if (markerIconCache.containsKey(cacheKey)) {

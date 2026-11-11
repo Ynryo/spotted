@@ -2,19 +2,41 @@ package fr.ynryo.spotted.apiResponsesPOJO.markers;
 
 import androidx.annotation.NonNull;
 
+import com.google.gson.annotations.SerializedName;
+
+import java.util.List;
+
 public class SpottedMarkerData {
+    @SerializedName("id")
     private String id;
+
+    @SerializedName(value = "lineNumber", alternate = {"lineId"})
     private String lineNumber;
+
+    @SerializedName("vehicleNumber")
     private String vehicleNumber;
-    private SpottedMarkerPosition position;
+
+    @SerializedName("fillColor")
     private String fillColor;
+
+    @SerializedName("color")
     private String color;
+
+    @SerializedName("position")
+    private SpottedMarkerPosition position;
+
+    @SerializedName("units")
+    private List<SpottedMarkerUnit> units;
 
     public String getId() {
         return id;
     }
 
     public String getLineNumber() {
+        return lineNumber;
+    }
+
+    public String getLineId() {
         return lineNumber;
     }
 
@@ -27,11 +49,31 @@ public class SpottedMarkerData {
     }
 
     public String getFillColor() {
-        return fillColor;
+        if (fillColor != null && !fillColor.isEmpty()) {
+            return fillColor;
+        }
+        if (units != null && !units.isEmpty() && units.get(0).getFillColor() != null) {
+            return units.get(0).getFillColor();
+        }
+        return "#424242";
     }
 
     public String getColor() {
-        return color;
+        if (color != null && !color.isEmpty()) {
+            return color;
+        }
+        if (units != null && !units.isEmpty() && units.get(0).getColor() != null) {
+            return units.get(0).getColor();
+        }
+        return "#FFFFFF";
+    }
+
+    public List<SpottedMarkerUnit> getUnits() {
+        return units;
+    }
+
+    public boolean isUm() {
+        return units != null && units.size() > 1;
     }
 
     public String getNetworkRef() {
@@ -55,7 +97,7 @@ public class SpottedMarkerData {
                 ", position=" + position +
                 ", fillColor='" + fillColor + '\'' +
                 ", color='" + color + '\'' +
-//                ", networkId=" + networkId +
+                ", units=" + units +
                 '}';
     }
 }
