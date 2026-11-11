@@ -12,7 +12,7 @@ import retrofit2.http.GET;
 import retrofit2.http.Query;
 
 /**
- * Interface Retrofit pour l'API Spotted (https://api.spotted.ynryo.fr/v1/)
+ * Interface Retrofit pour l'API Spotted (<a href="https://api.spotted.ynryo.fr/v1/">https://api.spotted.ynryo.fr/v1/</a>)
  */
 public interface SpottedApiService {
     /**

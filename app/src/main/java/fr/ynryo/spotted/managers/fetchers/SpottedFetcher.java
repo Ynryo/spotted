@@ -25,7 +25,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Fetcher dédié aux appels vers l'API d'agrégation Spotted (https://api.spotted.ynryo.fr/v1/)
+ * Fetcher dédié aux appels vers l'API d'agrégation Spotted (<a href="https://api.spotted.ynryo.fr/v1/">https://api.spotted.ynryo.fr/v1/</a>)
  */
 public class SpottedFetcher {
     private static final String TAG = "SpottedFetcher";

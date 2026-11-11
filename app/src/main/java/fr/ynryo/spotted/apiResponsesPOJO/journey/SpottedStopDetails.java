@@ -2,7 +2,6 @@ package fr.ynryo.spotted.apiResponsesPOJO.journey;
 
 import com.google.gson.annotations.SerializedName;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import fr.ynryo.spotted.genericMarkerDatas.StopFlag;

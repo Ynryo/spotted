@@ -7,8 +7,6 @@ import com.google.gson.annotations.SerializedName;
 import java.net.URI;
 import java.util.List;
 
-import fr.ynryo.spotted.apiResponsesPOJO.path.SpottedPathPoint;
-
 public class SpottedNetworkData {
     @SerializedName("id")
     private int id;
