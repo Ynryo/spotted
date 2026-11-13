@@ -98,14 +98,6 @@
             android:textSize="17sp"
             android:textStyle="bold" />
 
-        <include
-                android:id="@+id/badgeGps"
-                layout="@layout/little_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:visibility="gone" />
-
         <TextView
             android:id="@+id/tvDestination"
             android:layout_width="0dp"
@@ -182,6 +174,21 @@
                     android:clipToPadding="false"
                     android:nestedScrollingEnabled="false"
                     android:paddingHorizontal="16dp" />
+
+                <include
+                        android:id="@+id/accessibilityBadge"
+                        layout="@layout/little_badge"
+                        android:visibility="gone"/>
+
+                <include
+                        android:id="@+id/bikeBadge"
+                        layout="@layout/little_badge"
+                        android:visibility="gone"/>
+
+                <include
+                        android:id="@+id/accessibilityBadge"
+                        layout="@layout/little_badge"
+                        android:visibility="gone"/>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

@@ -165,32 +165,21 @@ public class MarkerStopsDetailActivity {
         setupTrackingTypeBadge(view, markerStandardized);
     }
 
-    private void setupTrackingTypeBadge(View view, MarkerStandardized markerStandardized) {
-        View badge = view.findViewById(R.id.badgeGps);
+    private void setupTrackingTypeBadge(View view, @NonNull MarkerStandardized markerStandardized) {
+        View badge = view.findViewById(R.id.accessibilityBadge);
         if (badge == null) return;
 
-        JourneyTrackingType trackingType = markerStandardized != null ? markerStandardized.getPositionType() : null;
-
-        if (trackingType == null) {
-            badge.setVisibility(View.GONE);
-            return;
-        }
+        TextView tvBadge = badge.findViewById(R.id.badgeText);
+        ImageView ivBadge = badge.findViewById(R.id.badgeIcon);
+        JourneyTrackingType trackingType = markerStandardized.getPositionType();
+        if (tvBadge == null || ivBadge == null || trackingType == null) return;
 
         badge.setVisibility(View.VISIBLE);
-
-        if (badge.getBackground() != null) {
-            badge.getBackground().mutate().setTint(trackingType.getColor());
-        }
-
-        TextView tvBadge = badge.findViewById(R.id.badgeText);
-        if (tvBadge != null) {
-            tvBadge.setText(trackingType.getLabel());
-        }
-
-        ImageView ivBadge = badge.findViewById(R.id.badgeIcon);
-        if (ivBadge != null && trackingType.getIconRessouce() != 0) {
-            ivBadge.setImageResource(trackingType.getIconRessouce());
-        }
+        badge.getBackground().mutate().setTint(trackingType.getColor());
+        tvBadge.setText(trackingType.getLabel());
+        tvBadge.setTextColor(Color.WHITE);
+        ivBadge.setImageResource(trackingType.getIconRessource());
+        ivBadge.setImageTintList(ColorStateList.valueOf(Color.WHITE));
     }
 
     private void setupLoader(View view, MarkerStandardized markerStandardized) {
