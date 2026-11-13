@@ -39,6 +39,13 @@ réticule de visée), Théorique (rouge, horloge analogique).
 - **Logique dynamique dans `MarkerStopsDetailActivity.java`** :
     - Implémentation sécurisée de `setupTrackingTypeBadge(view, markerStandardized)` :
         - Tolérance aux pannes : masqué (`GONE`) si `trackingType == null`.
+        - Tinting dynamique de la pastille d'icône avec la couleur d'état.
+        - Injection du titre (`badgeText`) et de la description explicative (`badgeDescription`).
+- **Itération UI - Carte de Télémétrie en pied de page (Proposition 3)** :
+    - Déplacement de `little_badge` sous le `RecyclerView` (`rvStops`) dans `vehicle_details.xml`.
+    - Refonte de `little_badge.xml` en carte d'information horizontale (`bg_tracking_card.xml`).
+    - Enrichissement de `JourneyTrackingType.java` avec `getDescription()` pour chaque mode de suivi.
+        - Tolérance aux pannes : masqué (`GONE`) si `trackingType == null`.
         - Tinting propre du background avec `.mutate().setTint(...)`.
         - Mise à jour du texte (`tvBadge.setText(...)`) et de l'icône
           (`ivBadge.setImageResource(...)`).
