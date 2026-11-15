@@ -4,13 +4,17 @@ import android.graphics.Color;
 
 import com.google.gson.annotations.SerializedName;
 
+import fr.ynryo.spotted.R;
+
 public enum JourneyOccupancy {
-    @SerializedName("ACCESSIBLE")
-    ACCESSIBLE("Accessible", "#2EA235", ),
-    @SerializedName("NON_ACCESSIBLE")
-    NON_ACCESSIBLE("Non accessible", "#D10E00", ),
+    @SerializedName("LOW")
+    LOW("Accessible", "#2EA235", R.drawable.ic_low_occupancy),
+    @SerializedName("MEDIUM")
+    MEDIUM("Non accessible", "#D10E00", R.drawable.ic_medium_occupancy),
+    @SerializedName("HIGH")
+    HIGH("Non accessible", "#D10E00", R.drawable.ic_high_occupancy),
     @SerializedName("UNKNOWN")
-    UNKNOWN("Non défini", "#595959", );
+    UNKNOWN("Non défini", "#595959", R.drawable.ic_unknown);
 
     private final String label;
     private final String colorHex;
