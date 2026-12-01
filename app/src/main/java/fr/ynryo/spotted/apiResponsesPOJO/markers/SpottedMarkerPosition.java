@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.annotations.SerializedName;
 
-import fr.ynryo.spotted.genericMarkerDatas.StopPositionType;
+import fr.ynryo.spotted.genericMarkerDatas.JourneyTrackingType;
 
 public class SpottedMarkerPosition {
     @SerializedName("latitude")
@@ -18,7 +18,7 @@ public class SpottedMarkerPosition {
     @SerializedName("distanceTraveled")
     private float distanceTraveled;
     @SerializedName("type")
-    private StopPositionType type;
+    private JourneyTrackingType type;
     @SerializedName("recordedAt")
     private String recordedAt;
 
@@ -42,7 +42,7 @@ public class SpottedMarkerPosition {
         return distanceTraveled;
     }
 
-    public StopPositionType getType() {
+    public JourneyTrackingType getType() {
         return type;
     }
 

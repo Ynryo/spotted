@@ -30,7 +30,7 @@ public class MarkerStandardized {
     private double latitude = 0.0;
     private double longitude = 0.0;
     private float bearing = 0.0f;
-    private StopPositionType positionType;
+    private JourneyTrackingType positionType;
 
     // ==================== DONNÉES DE VOYAGE ====================
     private String destination = "";
@@ -39,6 +39,9 @@ public class MarkerStandardized {
     private float distanceTraveled = 0.0f;
     private Object markerDataRoute = null;
     private URI networkLogoHref = null;
+    private JourneyOccupancy occupancy;
+    private JourneyAccessibilityFlags wheelchairAccessibility;
+    private JourneyAccessibilityFlags bikeAccessibility;
 
     // ==================== NETWORK ====================
     private int networkId = 0;
@@ -115,6 +118,9 @@ public class MarkerStandardized {
     public void setJourneyDetails(@NonNull SpottedJourneyDetails journeyDetails) {
         this.id = journeyDetails.getId();
         this.destination = journeyDetails.getDestination();
+        this.occupancy = journeyDetails.getOccupancy();
+        this.wheelchairAccessibility = journeyDetails.getWheelchairAccessibility();
+        this.bikeAccessibility = journeyDetails.getBikeAccessibility();
 
         if (journeyDetails.getCoupledUnits() != null) {
             this.coupledUnits = new ArrayList<>(journeyDetails.getCoupledUnits());
@@ -260,8 +266,20 @@ public class MarkerStandardized {
         return bearing;
     }
 
-    public StopPositionType getPositionType() {
+    public JourneyTrackingType getPositionType() {
         return positionType;
+    }
+
+    public JourneyOccupancy getOccupancy() {
+        return occupancy;
+    }
+
+    public JourneyAccessibilityFlags getWheelchairAccessibility() {
+        return wheelchairAccessibility;
+    }
+
+    public JourneyAccessibilityFlags getBikeAccessibility() {
+        return bikeAccessibility;
     }
 
     public String getDestination() {
@@ -406,7 +424,7 @@ public class MarkerStandardized {
         this.lastUpdatedAt = Time.now();
     }
 
-    public void setPositionType(StopPositionType positionType) {
+    public void setPositionType(JourneyTrackingType positionType) {
         this.positionType = positionType;
     }
 

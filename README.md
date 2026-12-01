@@ -1,6 +1,6 @@
 # **Spotted**
 
-<p align="center">
+<p>
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Language Java" />
   <img src="https://img.shields.io/badge/Min_SDK-30-informational?style=for-the-badge" alt="Min SDK 30" />
@@ -27,7 +27,7 @@ l'heure ou complètement bloqué !
 
 - **Interpolation fluide des déplacements** : Les véhicules glissent naturellement le long de leur
   trajectoire au lieu de sauter de position en position.
-- **Rendu intelligent & fluide** : Optimisation poussée de l'affichage garantissant 60+ FPS
+- **Rendu intelligent et fluide** : Optimisation poussée de l'affichage garantissant 60+ FPS
   constants, même avec des dizaines de véhicules simultanés sur la carte.
 - **Tracés d'itinéraires vectoriels** : Visualisation claire et élégante du tracé complet de chaque
   ligne sélectionnée.
@@ -44,7 +44,7 @@ l'heure ou complètement bloqué !
 - **Timeline d'arrêts interactive** :
     - Liste complète des arrêts restants avec indicateur de progression du trajet.
     - Calcul et mise en valeur immédiate du retard (code couleur vert / orange / rouge).
-    - Défilement automatique pour les noms d'arrêts longs.
+  - Défilement automatique pour les longs noms d'arrêts.
     - Logos officiels vectoriels des réseaux et transporteurs en haute définition.
 
 ### ⭐ Favoris & Personnalisation
