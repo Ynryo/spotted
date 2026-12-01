@@ -129,6 +129,50 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+            <LinearLayout
+                    android:id="@+id/umSelector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                <ImageButton
+                        android:id="@+id/btnUmPrev"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/um_previous"
+                        android:src="@drawable/icon_chevron_left"
+                        app:tint="?attr/colorOnSurface" />
+
+                <TextView
+                        android:id="@+id/tvUmLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingHorizontal="8dp"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="14sp" />
+
+                <ImageButton
+                        android:id="@+id/btnUmNext"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/um_next"
+                        android:src="@drawable/icon_chevron_right"
+                        app:tint="?attr/colorOnSurface" />
+
+            </LinearLayout>
+
             <ProgressBar
                     android:id="@+id/loader"
                     android:layout_width="wrap_content"

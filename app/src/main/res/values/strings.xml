@@ -88,4 +88,6 @@
     <string name="change_layers">Changer de couche GPS</string>
     <string name="unscheduled_stop">Arrêt supplémentaire</string>
     <string name="skipped_stop">Arrêt supprimé</string>
+    <string name="um_previous">Rame précédente</string>
+    <string name="um_next">Rame suivante</string>
 </resources>

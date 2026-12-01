@@ -32,4 +32,6 @@
     <string name="change_layers">Changer de couche GPS</string>
     <string name="unscheduled_stop">Additional stop</string>
     <string name="skipped_stop">Stop removed</string>
+    <string name="um_previous">Previous unit</string>
+    <string name="um_next">Next unit</string>
 </resources>
