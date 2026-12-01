@@ -21,7 +21,6 @@ import android.widget.TextView;
 import android.widget.ViewFlipper;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
@@ -184,8 +183,7 @@ public class MarkerStopsDetailActivity {
                 hasTracking ? trackingType.getColor() : 0,
                 hasTracking ? trackingType.getIconRessource() : 0,
                 "Position",
-                hasTracking ? trackingType.getLabel() : null,
-                hasTracking ? "Position : " + trackingType.getLabel() : null
+                hasTracking ? trackingType.getLabel() : null
         );
 
         JourneyOccupancy occupancy = markerStandardized.getOccupancy();
@@ -197,8 +195,7 @@ public class MarkerStopsDetailActivity {
                 hasOccupancy ? occupancy.getColor() : 0,
                 hasOccupancy ? occupancy.getIconRessource() : 0,
                 "Affluence",
-                hasOccupancy ? occupancy.getLabel() : null,
-                hasOccupancy ? "Affluence : " + occupancy.getLabel() : null
+                hasOccupancy ? occupancy.getLabel() : null
         );
 
         JourneyAccessibilityFlags wheelchair = markerStandardized.getWheelchairAccessibility();
@@ -210,8 +207,7 @@ public class MarkerStopsDetailActivity {
                 hasWheelchair ? wheelchair.getColor() : 0,
                 hasWheelchair ? wheelchair.getIconRessource(JourneyAccessibilityFlags.Target.WHEELCHAIR) : 0,
                 "PMR",
-                hasWheelchair ? wheelchair.getShortStatusLabel() : null,
-                hasWheelchair ? "Accessibilité PMR : " + wheelchair.getLabel() : null
+                hasWheelchair ? wheelchair.getLabel() : null
         );
 
         JourneyAccessibilityFlags bike = markerStandardized.getBikeAccessibility();
@@ -223,8 +219,7 @@ public class MarkerStopsDetailActivity {
                 hasBike ? bike.getColor() : 0,
                 hasBike ? bike.getIconRessource(JourneyAccessibilityFlags.Target.BIKE) : 0,
                 "Vélos",
-                hasBike ? bike.getShortStatusLabel() : null,
-                hasBike ? "Vélos : " + bike.getLabel() : null
+                hasBike ? bike.getLabel() : null
         );
 
         section.setVisibility(hasAny ? View.VISIBLE : View.GONE);
@@ -237,8 +232,7 @@ public class MarkerStopsDetailActivity {
             int color,
             int iconRes,
             String title,
-            String valueLabel,
-            String description
+            String valueLabel
     ) {
         View pill = section.findViewById(pillId);
         if (pill == null) return false;
@@ -272,8 +266,7 @@ public class MarkerStopsDetailActivity {
 
         tvTitle.setText(title);
         tvLabel.setText(valueLabel);
-        pill.setContentDescription(description);
-        TooltipCompat.setTooltipText(pill, description);
+        pill.setContentDescription(title + " : " + valueLabel);
         return true;
     }
 

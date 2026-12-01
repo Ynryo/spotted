@@ -8,9 +8,9 @@ import fr.ynryo.spotted.R;
 
 public enum JourneyAccessibilityFlags {
     @SerializedName("ACCESSIBLE")
-    ACCESSIBLE("Accessible", "#2EA235", R.drawable.ic_wheelchair_accessible, R.drawable.ic_bike_accessible),
+    ACCESSIBLE("Oui", "#2EA235", R.drawable.ic_wheelchair_accessible, R.drawable.ic_bike_accessible),
     @SerializedName("NON_ACCESSIBLE")
-    NON_ACCESSIBLE("Non accessible", "#D10E00", R.drawable.ic_wheelchair_not_accessible, R.drawable.ic_bike_not_accessible),
+    NON_ACCESSIBLE("Non", "#D10E00", R.drawable.ic_wheelchair_not_accessible, R.drawable.ic_bike_not_accessible),
     @SerializedName("UNKNOWN")
     UNKNOWN("Non défini", "#595959", R.drawable.ic_unknown, R.drawable.ic_unknown);
 
@@ -31,16 +31,6 @@ public enum JourneyAccessibilityFlags {
     }
 
     public String getLabel() {
-        return label;
-    }
-
-    public String getShortLabel(Target target) {
-        return target == Target.WHEELCHAIR ? "PMR" : "Vélos";
-    }
-
-    public String getShortStatusLabel() {
-        if (this == ACCESSIBLE) return "Oui";
-        if (this == NON_ACCESSIBLE) return "Non";
         return label;
     }
 
