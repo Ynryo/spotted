@@ -23,6 +23,7 @@
     <string name="follow_button_desc">Bouton pour suivre le véhicule</string>
     <string name="favorite_button_desc">Bouton pour ajouter la ligne aux favoris</string>
     <string name="close_button_desc">Fermer la vue détaillée</string>
+    <string name="journey_info_title">Informations du trajet</string>
     <string name="no_favorites_message">Aucune ligne favorite pour le moment.</string>
     <string name="next_stop_label">Prochain arrêt :</string>
     <string name="time_label">Heure</string>

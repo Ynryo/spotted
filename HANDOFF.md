@@ -2,79 +2,70 @@
 
 ## 1. Objectif global & Contexte
 
-Refonte et dynamisation du badge de tracking / télémétrie des véhicules (`little_badge.xml` et
-`JourneyTrackingType`) dans la fiche détaillée du véhicule (`MarkerStopsDetailActivity`).
-Affichage dynamique selon le type de positionnement : GPS (vert, satellite), Calculé (orange,
-réticule de visée), Théorique (rouge, horloge analogique).
+Refonte de la section d'informations du trajet (`Position`, `Affluence`, `PMR`, `Vélos`) dans la
+fiche détaillée du véhicule (`MarkerStopsDetailActivity`) avec pastilles tonales, titre de catégorie
+au-dessus et valeur en dessous.
 
 - **Branche courante** : `feature/journey-tracking-badge`
 - **Branche cible** : `develop`
-- **Précédent jalon** : `refactor/marker-standardized-spotted-api` mergé avec succès dans `develop`.
+- **Précédent jalon** : `refactor/marker-standardized-spotted-api` mergé dans `develop` ; commits
+  récents `9d2c900`, `08850bd`, `01ca7de` sur `feature/journey-tracking-badge`.
 - **todoMatic** : Projet ID 9 (Catégorie `code_perso`)
 
 ---
 
 ## 2. Travail accompli
 
-- **Fusion Git Flow** :
-    - `refactor/marker-standardized-spotted-api` a été mergé dans `develop` sans conflit via
-      `--no-ff`.
-    - Création de la nouvelle branche de fonctionnalité `feature/journey-tracking-badge` depuis
-      `develop`.
-- **Nouveau modèle `JourneyTrackingType`** :
-    - Remplacement de l'ancien `StopPositionType` par `JourneyTrackingType`.
-    - Enum auto-portant contenant libellé (`getLabel()`), couleur dynamique (`getColor()`), et
-      ressource d'icône (`getIconRessouce()`).
-    - Support de `GPS` (`#2EA235`, `icon_satellite`), `COMPUTED` (`#FC9403`, `icon_track_changes`),
-      `THEORETICAL` (`#D10E00`, `icon_nest_clock_farsight_analog`) et repli `UNKNOWN`.
-    - Tolérance aux variations JSON du backend avec
-      `@SerializedName(value = "THEORETICAL", alternate = {"THEORICAL"})`.
-    - Mise à jour de `SpottedMarkerPosition` et `MarkerStandardized`.
-- **Layout & Assets (`little_badge.xml`)** :
-    - Remplacement de `gps_position_type_badge.xml` par le layout modulaire `little_badge.xml`.
-    - Ajout des identifiants `badgeIcon` (`ImageView`) et `badgeText` (`TextView`).
-    - Importation des vecteurs Material Icons `icon_track_changes.xml` et
-      `icon_nest_clock_farsight_analog.xml`.
-    - Inclusion de `little_badge` dans l'en-tête `tvLigneRow` de `vehicle_details.xml`.
-- **Logique dynamique dans `MarkerStopsDetailActivity.java`** :
-    - Implémentation sécurisée de `setupTrackingTypeBadge(view, markerStandardized)` :
-        - Tolérance aux pannes : masqué (`GONE`) si `trackingType == null`.
-        - Tinting dynamique de la pastille d'icône avec la couleur d'état.
-        - Injection du titre (`badgeText`) et de la description explicative (`badgeDescription`).
-- **Itération UI - Carte de Télémétrie en pied de page (Proposition 3)** :
-    - Déplacement de `little_badge` sous le `RecyclerView` (`rvStops`) dans `vehicle_details.xml`.
-    - Refonte de `little_badge.xml` en carte d'information horizontale (`bg_tracking_card.xml`).
-    - Enrichissement de `JourneyTrackingType.java` avec `getDescription()` pour chaque mode de suivi.
-        - Tolérance aux pannes : masqué (`GONE`) si `trackingType == null`.
-        - Tinting propre du background avec `.mutate().setTint(...)`.
-        - Mise à jour du texte (`tvBadge.setText(...)`) et de l'icône
-          (`ivBadge.setImageResource(...)`).
-        - Appels à l'ouverture initiale de l'en-tête et lors de la réception des détails complets.
+- **Icônes vectorielles générées** :
+    - `ic_bike_not_accessible.xml` (vélo barré avec découpe Material Symbols).
+    - `ic_medium_occupancy.xml` (2 silhouettes) et `ic_high_occupancy.xml` (3 silhouettes) à partir
+      de `ic_low_occupancy.xml` avec superposition nette.
+- **Modèles & données** :
+    - `JourneyOccupancy.java` : libellés (`Faible`, `Modérée`, `Élevée`, `Non défini`) et couleurs
+      (`#2EA235`, `#FC9403`, `#D10E00`, `#595959`).
+    - `JourneyAccessibilityFlags.java` : ajout de `getShortLabel(Target)` (`PMR` / `Vélos`) et
+      `getShortStatusLabel()` (`Oui` / `Non`).
+    - `MarkerStandardized.java` : propagation de `occupancy`, `wheelchairAccessibility` et
+      `bikeAccessibility` depuis `SpottedJourneyDetails`.
+- **UI & Logique (`icon_pill_badge.xml`, `vehicle_details.xml`,
+  `MarkerStopsDetailActivity.java`)** :
+    - Section `"Informations du trajet"` (`journeyInfoSection`) alignée à gauche sous `rvStops`.
+    - Pastilles `38dp × 38dp` (fond tonal `alpha=34`, bordure `1dp` `alpha=72`, coins `10dp`) avec
+      mot-clé au-dessus (`Position`, `Affluence`, `PMR`, `Vélos`) et valeur en dessous (`GPS`/
+      `Calculé`/`Théorique`, `Faible`/`Modérée`/`Élevée`, `Oui`/`Non`).
+    - Masquage automatique (`View.GONE`) des valeurs `null` ou `UNKNOWN`, et de la section entière
+      si aucune info n'est disponible.
+    - Compilation vérifiée :
+      `./gradlew compileDebugJavaWithJavac --no-daemon --no-configuration-cache --no-build-cache` →
+      `BUILD SUCCESSFUL`.
 
 ---
 
 ## 3. Prochaines étapes immédiates
 
 1. **Validation visuelle sur émulateur ou device** :
-    - Vérifier l'affichage du badge pour les différents types de véhicules (GPS, Calculé,
-      Théorique).
-    - Vérifier le repli propre lorsque la position n'a pas de télémétrie.
-2. **Commit & Push** :
-    - Committer l'ensemble des fichiers sur `feature/journey-tracking-badge`.
-    - `git push origin feature/journey-tracking-badge`.
+    - Vérifier le rendu de la section `"Informations du trajet"` (alignement à gauche, lisibilité
+      des titres et valeurs, masquage des `UNKNOWN`).
+2. **Nettoyage & Commit Git Flow** :
+    - Vérifier si `little_badge.xml` et `bg_gps_badge.xml` sont encore utiles ou peuvent être
+      supprimés.
+    - Commiter les modifications sur `feature/journey-tracking-badge` (ex:
+      `feat(journey): add journey info pills section in vehicle details`).
+    - Merger `feature/journey-tracking-badge` dans `develop` (`--no-ff`) puis pousser.
 
 ---
 
 ## 4. Points de vigilance / Commandes utiles
+
 - **Commandes utiles** :
   ```powershell
-  # Compilation debug
+  # Compilation debug (sans cache en cas de modif XML)
   $env:JAVA_HOME = "$env:LOCALAPPDATA\Programs\Android Studio\jbr"
-  ./gradlew compileDebugJavaWithJavac --no-daemon
+  ./gradlew compileDebugJavaWithJavac --no-daemon --no-configuration-cache --no-build-cache
 
   # Tests unitaires
   ./gradlew testDebugUnitTest --no-daemon
 
   # Statut Git
-  git status
+  git status -sb
   ```

@@ -21,7 +21,9 @@ import android.widget.TextView;
 import android.widget.ViewFlipper;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -38,6 +40,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import fr.ynryo.spotted.artists.MarkerArtist;
+import fr.ynryo.spotted.genericMarkerDatas.JourneyAccessibilityFlags;
+import fr.ynryo.spotted.genericMarkerDatas.JourneyOccupancy;
 import fr.ynryo.spotted.genericMarkerDatas.JourneyTrackingType;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStop;
@@ -162,24 +166,115 @@ public class MarkerStopsDetailActivity {
         tvLigne.setBackground(bg);
         tvLigne.setTextColor(textColor);
 
-        setupTrackingTypeBadge(view, markerStandardized);
+        setupJourneyInfoSection(view, markerStandardized);
     }
 
-    private void setupTrackingTypeBadge(View view, @NonNull MarkerStandardized markerStandardized) {
-        View badge = view.findViewById(R.id.accessibilityBadge);
-        if (badge == null) return;
+    private void setupJourneyInfoSection(View view, @NonNull MarkerStandardized markerStandardized) {
+        View section = view.findViewById(R.id.journeyInfoSection);
+        if (section == null) return;
 
-        TextView tvBadge = badge.findViewById(R.id.badgeText);
-        ImageView ivBadge = badge.findViewById(R.id.badgeIcon);
+        boolean hasAny = false;
+
         JourneyTrackingType trackingType = markerStandardized.getPositionType();
-        if (tvBadge == null || ivBadge == null || trackingType == null) return;
+        boolean hasTracking = trackingType != null && trackingType != JourneyTrackingType.UNKNOWN;
+        hasAny |= bindIconPill(
+                section,
+                R.id.pillTrackingType,
+                hasTracking,
+                hasTracking ? trackingType.getColor() : 0,
+                hasTracking ? trackingType.getIconRessource() : 0,
+                "Position",
+                hasTracking ? trackingType.getLabel() : null,
+                hasTracking ? "Position : " + trackingType.getLabel() : null
+        );
 
-        badge.setVisibility(View.VISIBLE);
-        badge.getBackground().mutate().setTint(trackingType.getColor());
-        tvBadge.setText(trackingType.getLabel());
-        tvBadge.setTextColor(Color.WHITE);
-        ivBadge.setImageResource(trackingType.getIconRessource());
-        ivBadge.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        JourneyOccupancy occupancy = markerStandardized.getOccupancy();
+        boolean hasOccupancy = occupancy != null && occupancy != JourneyOccupancy.UNKNOWN;
+        hasAny |= bindIconPill(
+                section,
+                R.id.pillOccupancy,
+                hasOccupancy,
+                hasOccupancy ? occupancy.getColor() : 0,
+                hasOccupancy ? occupancy.getIconRessource() : 0,
+                "Affluence",
+                hasOccupancy ? occupancy.getLabel() : null,
+                hasOccupancy ? "Affluence : " + occupancy.getLabel() : null
+        );
+
+        JourneyAccessibilityFlags wheelchair = markerStandardized.getWheelchairAccessibility();
+        boolean hasWheelchair = wheelchair != null && wheelchair != JourneyAccessibilityFlags.UNKNOWN;
+        hasAny |= bindIconPill(
+                section,
+                R.id.pillWheelchair,
+                hasWheelchair,
+                hasWheelchair ? wheelchair.getColor() : 0,
+                hasWheelchair ? wheelchair.getIconRessource(JourneyAccessibilityFlags.Target.WHEELCHAIR) : 0,
+                "PMR",
+                hasWheelchair ? wheelchair.getShortStatusLabel() : null,
+                hasWheelchair ? "Accessibilité PMR : " + wheelchair.getLabel() : null
+        );
+
+        JourneyAccessibilityFlags bike = markerStandardized.getBikeAccessibility();
+        boolean hasBike = bike != null && bike != JourneyAccessibilityFlags.UNKNOWN;
+        hasAny |= bindIconPill(
+                section,
+                R.id.pillBike,
+                hasBike,
+                hasBike ? bike.getColor() : 0,
+                hasBike ? bike.getIconRessource(JourneyAccessibilityFlags.Target.BIKE) : 0,
+                "Vélos",
+                hasBike ? bike.getShortStatusLabel() : null,
+                hasBike ? "Vélos : " + bike.getLabel() : null
+        );
+
+        section.setVisibility(hasAny ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean bindIconPill(
+            View section,
+            int pillId,
+            boolean visible,
+            int color,
+            int iconRes,
+            String title,
+            String valueLabel,
+            String description
+    ) {
+        View pill = section.findViewById(pillId);
+        if (pill == null) return false;
+
+        if (!visible) {
+            pill.setVisibility(View.GONE);
+            return false;
+        }
+
+        TextView tvTitle = pill.findViewById(R.id.pillTitle);
+        View pillBox = pill.findViewById(R.id.pillBox);
+        ImageView ivIcon = pill.findViewById(R.id.pillIcon);
+        TextView tvLabel = pill.findViewById(R.id.pillLabel);
+        if (tvTitle == null || pillBox == null || ivIcon == null || tvLabel == null) {
+            pill.setVisibility(View.GONE);
+            return false;
+        }
+
+        pill.setVisibility(View.VISIBLE);
+
+        GradientDrawable tonalBg = new GradientDrawable();
+        tonalBg.setCornerRadius(context.dpToPx(10));
+        tonalBg.setColor(ColorUtils.setAlphaComponent(color, 34));
+        tonalBg.setStroke(context.dpToPx(1), ColorUtils.setAlphaComponent(color, 72));
+        pillBox.setBackground(tonalBg);
+
+        if (iconRes != 0) {
+            ivIcon.setImageResource(iconRes);
+            ivIcon.setImageTintList(ColorStateList.valueOf(color));
+        }
+
+        tvTitle.setText(title);
+        tvLabel.setText(valueLabel);
+        pill.setContentDescription(description);
+        TooltipCompat.setTooltipText(pill, description);
+        return true;
     }
 
     private void setupLoader(View view, MarkerStandardized markerStandardized) {
@@ -271,7 +366,7 @@ public class MarkerStopsDetailActivity {
         context.getFavoriteManager().setFavoriteButton(view.findViewById(R.id.favoriteButton), markerStandardized);
 
         setupDestinationText(view, markerStandardized);
-        setupTrackingTypeBadge(view, markerStandardized);
+        setupJourneyInfoSection(view, markerStandardized);
         setupStopsList(view, markerStandardized);
     }
 

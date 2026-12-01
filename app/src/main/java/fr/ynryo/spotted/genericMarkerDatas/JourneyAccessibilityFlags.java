@@ -34,6 +34,16 @@ public enum JourneyAccessibilityFlags {
         return label;
     }
 
+    public String getShortLabel(Target target) {
+        return target == Target.WHEELCHAIR ? "PMR" : "Vélos";
+    }
+
+    public String getShortStatusLabel() {
+        if (this == ACCESSIBLE) return "Oui";
+        if (this == NON_ACCESSIBLE) return "Non";
+        return label;
+    }
+
     public int getColor() {
         return Color.parseColor(colorHex);
     }
