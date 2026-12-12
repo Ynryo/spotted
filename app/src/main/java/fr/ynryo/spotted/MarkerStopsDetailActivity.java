@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.SpannableStringBuilder;
@@ -16,6 +17,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.ViewFlipper;
@@ -38,6 +40,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
+import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkerUnit;
 import fr.ynryo.spotted.artists.MarkerArtist;
 import fr.ynryo.spotted.genericMarkerDatas.JourneyAccessibilityFlags;
 import fr.ynryo.spotted.genericMarkerDatas.JourneyOccupancy;
@@ -48,6 +51,7 @@ import fr.ynryo.spotted.genericMarkerDatas.MarkerStopPlatform;
 import fr.ynryo.spotted.genericMarkerDatas.StopStatus;
 import fr.ynryo.spotted.glideModule.SvgLoader;
 import fr.ynryo.spotted.managers.FetchingManager;
+import fr.ynryo.spotted.utils.Colors;
 import fr.ynryo.spotted.utils.Time;
 
 public class MarkerStopsDetailActivity {
@@ -111,12 +115,37 @@ public class MarkerStopsDetailActivity {
         }
     }
 
+    private void resetBottomSheet(boolean keepUmSelector) {
+        ImageView ivLogo = bottomSheetView.findViewById(R.id.ivNetworkLogo);
+        ivLogo.setImageDrawable(null);
+        ivLogo.setVisibility(View.GONE);
+
+        TextView tvDestination = bottomSheetView.findViewById(R.id.tvDestination);
+        tvDestination.setSelected(false);
+        tvDestination.setText(R.string.loading);
+
+        if (!keepUmSelector) {
+            LinearLayout umSelector = bottomSheetView.findViewById(R.id.umSelector);
+            umSelector.setVisibility(View.GONE);
+            umSelector.removeAllViews();
+        }
+
+        bottomSheetView.findViewById(R.id.llStopsContent).setVisibility(View.INVISIBLE);
+        ((RecyclerView) bottomSheetView.findViewById(R.id.rvStops)).setAdapter(null);
+        bottomSheetView.findViewById(R.id.journeyInfoSection).setVisibility(View.GONE);
+
+        NestedScrollView nsvContent = bottomSheetView.findViewById(R.id.nsvContent);
+        if (nsvContent != null) nsvContent.scrollTo(0, 0);
+    }
+
     public void open(MarkerStandardized markerStandardized) {
         if (this.context == null) return;
         if (bottomSheetView == null || behavior == null) initBottomSheet();
         if (bottomSheetView == null || behavior == null) return;
 
+        resetBottomSheet(false);
         setupLineHeader(bottomSheetView, markerStandardized);
+        setupUMSelector(bottomSheetView, markerStandardized);
         setupLoader(bottomSheetView, markerStandardized);
 
         behavior.setPeekHeight(calculatePeekHeight());
@@ -152,7 +181,6 @@ public class MarkerStopsDetailActivity {
 
     private void setupLineHeader(View view, MarkerStandardized markerStandardized) {
         TextView tvLigne = view.findViewById(R.id.tvLigneNumero);
-
         String lineNumber = markerStandardized.getLineNumber();
         tvLigne.setText(lineNumber);
 
@@ -225,15 +253,7 @@ public class MarkerStopsDetailActivity {
         section.setVisibility(hasAny ? View.VISIBLE : View.GONE);
     }
 
-    private boolean bindIconPill(
-            View section,
-            int pillId,
-            boolean visible,
-            int color,
-            int iconRes,
-            String title,
-            String valueLabel
-    ) {
+    private boolean bindIconPill(View section, int pillId, boolean visible, int color, int iconRes, String title, String valueLabel) {
         View pill = section.findViewById(pillId);
         if (pill == null) return false;
 
@@ -294,11 +314,9 @@ public class MarkerStopsDetailActivity {
             public void onResponseVehicleDetailsListener(MarkerStandardized markerStandardized) {
                 hideLoader(view);
 
-                if (context.getMarkerArtist() != null) {
-                    context.getMarkerArtist().getRouteArtist().drawVehicleRoute(markerStandardized);
-                }
+                if (context.getMarkerArtist() != null) context.getMarkerArtist().getRouteArtist().drawVehicleRoute(markerStandardized);
 
-                showVehicleDetails(markerStandardized, view);
+                showVehicleDetails(view, markerStandardized);
                 loadNetworkLogo(view, markerStandardized.getNetworkLogoHref());
             }
 
@@ -351,10 +369,10 @@ public class MarkerStopsDetailActivity {
     /**
      * Show vehicle details from marker data
      *
-     * @param markerStandardized the marker data
      * @param view               the view
+     * @param markerStandardized the marker data
      */
-    private void showVehicleDetails(MarkerStandardized markerStandardized, View view) {
+    private void showVehicleDetails(View view, MarkerStandardized markerStandardized) {
         context.getFollowManager().setFollowButton(view.findViewById(R.id.followButton), markerStandardized.getId());
         context.getFavoriteManager().setFavoriteButton(view.findViewById(R.id.favoriteButton), markerStandardized);
 
@@ -377,6 +395,68 @@ public class MarkerStopsDetailActivity {
         tvDestination.setMarqueeRepeatLimit(-1);
         tvDestination.setHorizontallyScrolling(true);
         tvDestination.setSelected(true);
+    }
+
+    private void setupUMSelector(View view, MarkerStandardized markerStandardized) {
+        LinearLayout umSelector = view.findViewById(R.id.umSelector);
+        List<SpottedMarkerUnit> units = markerStandardized.getUnits();
+
+        if (!markerStandardized.isUM() || units == null || units.size() <= 1) {
+            umSelector.setVisibility(View.GONE);
+            umSelector.removeAllViews();
+            return;
+        }
+
+        umSelector.setVisibility(View.VISIBLE);
+        umSelector.removeAllViews();
+
+        int currentIndex = 0;
+        for (int i = 0; i < units.size(); i++) {
+            if (markerStandardized.getId() != null && markerStandardized.getId().equals(units.get(i).getId())) {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (int i = 0; i < units.size(); i++) {
+            SpottedMarkerUnit unit = units.get(i);
+            String label = (unit.getLineNumber() != null && !unit.getLineNumber().isEmpty())
+                    ? context.getString(R.string.um_unit_pill_with_line, i + 1, unit.getLineNumber())
+                    : context.getString(R.string.um_unit_pill, i + 1);
+
+            TextView tvUmUnit = (TextView) inflater.inflate(R.layout.um_unit_item, umSelector, false);
+            tvUmUnit.setText(label);
+
+            if (i == currentIndex) {
+                int fillColor = Colors.parseColorOrDefault(unit.getFillColor(), 0xFF424242);
+                int textColor = Colors.parseColorOrDefault(unit.getColor(), Color.WHITE);
+                ViewCompat.setBackgroundTintList(tvUmUnit, ColorStateList.valueOf(fillColor));
+                tvUmUnit.setTextColor(textColor);
+                tvUmUnit.setTypeface(tvUmUnit.getTypeface(), Typeface.BOLD);
+                tvUmUnit.setClickable(false);
+            } else tvUmUnit.setOnClickListener(v -> switchToUnit(view, markerStandardized, unit));
+
+            umSelector.addView(tvUmUnit);
+
+            if (i < units.size() - 1)
+                umSelector.addView(inflater.inflate(R.layout.um_coupler_item, umSelector, false));
+        }
+    }
+
+    private void switchToUnit(View view, MarkerStandardized markerStandardized, SpottedMarkerUnit targetUnit) {
+        if (targetUnit == null || targetUnit.getId() == null) return;
+
+        markerStandardized.setId(targetUnit.getId());
+        if (targetUnit.getLineNumber() != null) markerStandardized.setLineNumber(targetUnit.getLineNumber());
+        if (targetUnit.getFillColor() != null) markerStandardized.setFillColor(targetUnit.getFillColor());
+        if (targetUnit.getColor() != null) markerStandardized.setTextColor(targetUnit.getColor());
+
+        resetBottomSheet(true);
+        setupLineHeader(view, markerStandardized);
+        setupUMSelector(view, markerStandardized);
+        setupLoader(view, markerStandardized);
+        fetchVehicleData(markerStandardized, view);
     }
 
     private void setupStopsList(View view, MarkerStandardized markerStandardized) {

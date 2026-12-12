@@ -254,7 +254,7 @@ public class MarkerArtist {
 
 
     public BitmapDescriptor createMarkerBitmapDescriptor(MarkerStandardized markerStandardized, float mapRotation, boolean shouldFollow) {
-        String cacheKey = (markerStandardized.isUm() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineNumber() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
+        String cacheKey = (markerStandardized.isUM() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineNumber() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
 //        Log.d(TAG, "cacheKey=" + cacheKey + " isUm=" + markerStandardized.isUm() + " cacheHit=" + markerIconCache.containsKey(cacheKey));
 
         if (markerIconCache.containsKey(cacheKey)) {
@@ -262,7 +262,7 @@ public class MarkerArtist {
         }
 
         Bitmap bitmap;
-        if (markerStandardized.isUm()) {
+        if (markerStandardized.isUM()) {
             bitmap = createUmMarker(markerStandardized, mapRotation, shouldFollow);
         } else {
             bitmap = createMarker(markerStandardized, mapRotation, shouldFollow);
@@ -292,9 +292,7 @@ public class MarkerArtist {
 
     public void onMarkerClick(@NonNull Marker marker) {
         MarkerStandardized mData = (MarkerStandardized) marker.getTag();
-        if (mData != null) {
-            markerStopsDetailActivity.open(mData);
-        }
+        if (mData != null) markerStopsDetailActivity.open(mData);
     }
 
     public void animateMarker(final Marker marker, final MarkerStandardized newData, final LatLng toPosition, boolean shouldFollow) {
