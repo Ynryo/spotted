@@ -246,6 +246,10 @@ public class MarkerStandardized {
         return networkId;
     }
 
+    public String getNetworkName() {
+        return networkName;
+    }
+
     public String getFillColor() {
         return fillColor;
     }
@@ -485,7 +489,7 @@ public class MarkerStandardized {
         return vehicleType == VehicleType.BUS_TRAM;
     }
 
-    public boolean isUm() {
+    public boolean isUM() {
         return (units != null && units.size() > 1) || (coupledUnits != null && !coupledUnits.isEmpty());
     }
 
@@ -506,7 +510,7 @@ public class MarkerStandardized {
                 ", createdAt=" + createdAt +
                 ", lastUpdatedAt=" + lastUpdatedAt +
                 ", detailsLoaded=" + detailsLoaded +
-                ", isUm=" + isUm() +
+                ", isUm=" + isUM() +
                 '}';
     }
 }
