@@ -10,6 +10,7 @@ import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 
+import fr.ynryo.spotted.BuildConfig;
 import fr.ynryo.spotted.apiResponsesPOJO.journey.SpottedJourneyDetails;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkerData;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkersResponse;
@@ -45,6 +46,13 @@ public class SpottedFetcher {
      * @param listener Callback notifié avec la liste des marqueurs standardisés ou l'erreur survenue
      */
     public void fetchMarkers(LatLngBounds bounds, FetchingManager.OnMarkersListener listener) {
+        if (BuildConfig.DEBUG && SpottedMockData.MOCK_UM_ENABLED) {
+            if (listener != null) {
+                listener.onResponseMarkersListener(SpottedMockData.getMockMarkers());
+            }
+            return;
+        }
+
         if (bounds == null) {
             Log.w(TAG, "fetchMarkers: bounds sont null");
             if (listener == null) return;
@@ -111,6 +119,16 @@ public class SpottedFetcher {
      * @param listener           Callback notifié avec le marqueur enrichi ou l'erreur survenue
      */
     public void fetchVehicleStopsInfo(MarkerStandardized markerStandardized, FetchingManager.OnVehicleDetailsListener listener) {
+        if (BuildConfig.DEBUG && SpottedMockData.MOCK_UM_ENABLED
+                && markerStandardized != null
+                && SpottedMockData.isMockMarkerId(markerStandardized.getId())) {
+            SpottedJourneyDetails mockDetails = SpottedMockData.getMockJourneyDetails(markerStandardized.getId());
+            if (mockDetails != null && listener != null) {
+                markerStandardized.setJourneyDetails(mockDetails);
+                listener.onResponseVehicleDetailsListener(markerStandardized);
+                return;
+            }
+        }
         try {
             String encodedId = URLEncoder.encode(markerStandardized.getId(), "UTF-8");
             apiService.getJourneyDetails(encodedId).enqueue(new Callback<>() {
