@@ -24,8 +24,10 @@ import com.google.android.gms.tasks.CancellationTokenSource;
 
 import java.util.function.Consumer;
 
+import fr.ynryo.spotted.BuildConfig;
 import fr.ynryo.spotted.MainActivity;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
+import fr.ynryo.spotted.managers.fetchers.SpottedMockData;
 
 /**
  * Manager dédié à la gestion de la carte Google Maps, de sa configuration et des mouvements de caméra.
@@ -151,6 +153,21 @@ public class MapManager implements OnMapReadyCallback {
     public void initCameraPosition(@Nullable Runnable onAnimationFinished) {
         if (googleMap == null) {
             if (onAnimationFinished != null) onAnimationFinished.run();
+            return;
+        }
+
+        if (BuildConfig.DEBUG && SpottedMockData.MOCK_UM_ENABLED) {
+            animateCamera(SpottedMockData.MOCK_CENTER, 15f, 0f, 0f, 1000, new GoogleMap.CancelableCallback() {
+                @Override
+                public void onFinish() {
+                    if (onAnimationFinished != null) onAnimationFinished.run();
+                }
+
+                @Override
+                public void onCancel() {
+                    if (onAnimationFinished != null) onAnimationFinished.run();
+                }
+            });
             return;
         }
 
