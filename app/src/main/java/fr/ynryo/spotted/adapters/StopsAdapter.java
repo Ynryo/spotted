@@ -180,7 +180,7 @@ public class StopsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     private static class StopViewHolder extends RecyclerView.ViewHolder {
-        final View sllPlatformContainer;
+        final View sllPlatformContainer, llTimeContainer;
         final TextView tvPlatform, tvPlatformLabel, tvStopName, tvStopSubtitle, tvDepartureTime, tvScheduledDepartureTime, tvAtStopTime, tvArrivingTime, tvScheduledArrivingTime, tvDelay;
         final ImageView ivArrivingTimeIcon, ivDepartureTimeIcon;
         final ViewFlipper vfTime;
@@ -193,6 +193,7 @@ public class StopsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         StopViewHolder(View itemView) {
             super(itemView);
             sllPlatformContainer = itemView.findViewById(R.id.llPlatformContainer);
+            llTimeContainer = itemView.findViewById(R.id.llTimeContainer);
             tvPlatform = itemView.findViewById(R.id.tvPlatform);
             tvPlatformLabel = itemView.findViewById(R.id.tvPlatformLabel);
             tvStopName = itemView.findViewById(R.id.tvStopName);
@@ -471,9 +472,21 @@ public class StopsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     private void bindStopDetails(StopViewHolder vh, MarkerStop stop) {
-        bindPlatform(vh, stop);
         bindStopName(vh, stop);
         bindStopSubtitle(vh, stop);
+
+        if (stop.getStopStatus() == StopStatus.SKIPPED) {
+            vh.sllPlatformContainer.setVisibility(View.GONE);
+            if (vh.llTimeContainer != null) vh.llTimeContainer.setVisibility(View.GONE);
+            if (vh.vfTime != null) {
+                vh.vfTime.stopFlipping();
+                vh.vfTime.setDisplayedChild(0);
+            }
+            return;
+        }
+
+        if (vh.llTimeContainer != null) vh.llTimeContainer.setVisibility(View.VISIBLE);
+        bindPlatform(vh, stop);
         bindArrivalTime(vh, stop);
         bindAtStopTime(vh, stop);
         bindDepartureTime(vh, stop);
