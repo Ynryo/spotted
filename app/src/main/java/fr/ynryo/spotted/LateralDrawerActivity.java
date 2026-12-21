@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
@@ -179,7 +180,7 @@ public class LateralDrawerActivity {
         TextView tvError = new TextView(context);
         tvError.setText(R.string.network_error);
         tvError.setPadding(32, 32, 32, 32);
-        tvError.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray));
+        tvError.setTextColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
         networksContainer.addView(tvError);
     }
 
@@ -378,7 +379,7 @@ public class LateralDrawerActivity {
             TextView noFavoritesText = new TextView(context);
             noFavoritesText.setText(R.string.no_favorites_message);
             noFavoritesText.setTextSize(16);
-            noFavoritesText.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray));
+            noFavoritesText.setTextColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
             noFavoritesText.setPadding(16, 16, 16, 16);
             favoritesContainer.addView(noFavoritesText);
             return;
