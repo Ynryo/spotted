@@ -242,12 +242,15 @@ public class MainActivity extends AppCompatActivity implements GoogleMap.OnCamer
         if (googleMap == null) return;
         fetchMarkers();
         markerArtist.updateMarkerRotations();
+        markerArtist.getRouteArtist().updateStopMarkersVisibility(googleMap.getCameraPosition().zoom);
     }
 
     @Override
     public void onCameraMove() {
         if (googleMap == null) return;
         if (compassManager != null) compassManager.updateAzimuth(googleMap.getCameraPosition().bearing);
+        if (markerArtist != null && markerArtist.getRouteArtist() != null)
+            markerArtist.getRouteArtist().updateStopMarkersVisibility(googleMap.getCameraPosition().zoom);
     }
 
     @Override
