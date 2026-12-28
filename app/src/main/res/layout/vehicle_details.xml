@@ -152,6 +152,13 @@
                     android:indeterminateTint="?attr/colorPrimary"
                     android:visibility="gone" />
 
+            <include
+                    android:id="@+id/networkErrorView"
+                    layout="@layout/view_network_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
             <LinearLayout
                     android:id="@+id/llStopsContent"
                     android:layout_width="match_parent"
