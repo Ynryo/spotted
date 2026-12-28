@@ -4,6 +4,8 @@
     <string name="start_time">Heure de départ</string>
     <string name="title_activity_maps" translatable="false">MapsActivity</string>
     <string name="network_error">Erreur de réseau</string>
+    <string name="network_error_subtitle">Impossible de charger les données. Vérifiez votre connexion.</string>
+    <string name="retry">Réessayer</string>
     <string name="no_data">Aucune donnée</string>
     <string name="center_map_on_loc">Centrer la position de la carte</string>
     <string name="vehicle_position">Marker de position du véhicule</string>
@@ -23,6 +25,7 @@
     <string name="follow_button_desc">Bouton pour suivre le véhicule</string>
     <string name="favorite_button_desc">Bouton pour ajouter la ligne aux favoris</string>
     <string name="close_button_desc">Fermer la vue détaillée</string>
+    <string name="journey_info_title">Informations du trajet</string>
     <string name="no_favorites_message">Aucune ligne favorite pour le moment.</string>
     <string name="next_stop_label">Prochain arrêt :</string>
     <string name="time_label">Heure</string>
@@ -87,4 +90,12 @@
     <string name="change_layers">Changer de couche GPS</string>
     <string name="unscheduled_stop">Arrêt supplémentaire</string>
     <string name="skipped_stop">Arrêt supprimé</string>
+    <string name="um_unit_pill">Rame %1$d</string>
+    <string name="um_unit_pill_with_line">%1$d · %2$s</string>
+    <string name="um_split_train_towards">%1$s vers %2$s</string>
+    <string name="um_split_towards">Rame %1$d vers %2$s</string>
+    <string name="um_split_train_terminus">Terminus %1$s</string>
+    <string name="um_split_terminus">Terminus de la rame %1$d</string>
+    <string name="um_split_train_continues">%1$s continue vers %2$s</string>
+    <string name="um_split_continues">Rame %1$d continue vers %2$s</string>
 </resources>

@@ -42,7 +42,7 @@ public class SaveManager {
 
     public boolean loadNetworkFilter(String networkRef) {
         String key = KEY_PREFIX_NETWORK + networkRef;
-        return prefs.getBoolean(key, false);
+        return prefs.getBoolean(key, true);
     }
 
     public void saveAllNetworksVisibility(List<String> networkRefs, boolean isVisible) {
@@ -56,16 +56,14 @@ public class SaveManager {
 
     public boolean isAllNetworksVisible() {
         Map<String, ?> entries = prefs.getAll();
-        boolean hasNetworkPref = false;
         for (Map.Entry<String, ?> entry : entries.entrySet()) {
             if (entry.getKey().startsWith(KEY_PREFIX_NETWORK)) {
-                hasNetworkPref = true;
-                if (entry.getValue().equals(false)) {
+                if (Boolean.FALSE.equals(entry.getValue())) {
                     return false;
                 }
             }
         }
-        return hasNetworkPref;
+        return true;
     }
 
     public void saveFavoriteLines(List<Favorite> favoriteLines) {

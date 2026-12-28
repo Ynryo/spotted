@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
@@ -171,16 +172,15 @@ public class LateralDrawerActivity {
     }
 
     /**
-     * Affiche un message d'erreur lorsque la récupération des données réseau échoue
+     * Affiche un écran d'erreur avec bouton de nouvel essai lorsque la récupération des données réseau échoue
      * @param networksContainer networksContainer
      */
     private void showNetworkError(LinearLayout networksContainer) {
         networksContainer.removeAllViews();
-        TextView tvError = new TextView(context);
-        tvError.setText(R.string.network_error);
-        tvError.setPadding(32, 32, 32, 32);
-        tvError.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray));
-        networksContainer.addView(tvError);
+        View errorView = LayoutInflater.from(context).inflate(R.layout.view_network_error, networksContainer, false);
+        View btnRetry = errorView.findViewById(R.id.btnRetry);
+        if (btnRetry != null) btnRetry.setOnClickListener(v -> fetchAndPopulateNetworks());
+        networksContainer.addView(errorView);
     }
 
     /**
@@ -189,48 +189,22 @@ public class LateralDrawerActivity {
      * @param networks networks
      */
     public void populateNetworks(List<SpottedRegionData> regions, List<SpottedNetworkData> networks) {
-        if (saveManager == null) return;
+        if (saveManager == null || regions == null || networks == null) return;
 
         LinearLayout networksContainer = context.findViewById(R.id.networks_container);
         if (networksContainer == null) return;
-        
+
         networksContainer.removeAllViews();
         filters.clear();
         switches.clear();
+
+        List<SpottedRegionData> regionList = new ArrayList<>(regions);
 
         View allShowRow = LayoutInflater.from(context).inflate(R.layout.network_item, networksContainer, false);
         TextView tvShowName = allShowRow.findViewById(R.id.network_name);
         MaterialSwitch msShowToggle = allShowRow.findViewById(R.id.network_switch);
 
         tvShowName.setText(R.string.show_all);
-        msShowToggle.setChecked(saveManager.isAllNetworksVisible());
-        msShowToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isUpdatingMasterSwitch) return;
-            isBulkUpdate = true;
-
-            ArrayList<String> networksName = new ArrayList<>();
-            for (MaterialSwitch ms : switches) {
-                ms.setChecked(isChecked);
-                String networkRef = ms.getTag().toString();
-                filters.put(networkRef, isChecked);
-                networksName.add(networkRef);
-            }
-
-            isBulkUpdate = false;
-            saveManager.saveAllNetworksVisibility(networksName, isChecked);
-
-            context.getFetcher().fetchMarkers(new FetchingManager.OnMarkersListener() {
-                @Override
-                public void onResponseMarkersListener(List<MarkerStandardized> markerStandardizedList) {
-                    context.getMarkerArtist().showMarkers(markerStandardizedList);
-                }
-
-                @Override
-                public void onErrorMarkersListener(String error) {
-                    Log.e(TAG, "Erreur lors de la récupération des données markers" + error);
-                }
-            });
-        });
         networksContainer.addView(allShowRow);
 
 
@@ -240,17 +214,17 @@ public class LateralDrawerActivity {
 
         // Créer une map des régions par ID
         boolean hasNational = false;
-        for (SpottedRegionData r : regions) {
+        for (SpottedRegionData r : regionList) {
             if (r.getId() == 0) {
                 hasNational = true;
                 break;
             }
         }
         if (!hasNational) {
-            regions.add(new SpottedRegionData(0, "National"));
+            regionList.add(new SpottedRegionData(0, "National"));
         }
 
-        for (SpottedRegionData region : regions) {
+        for (SpottedRegionData region : regionList) {
             Log.d(TAG, "Region: " + region.getName() + " with ID: " + region.getId());
             regionMap.put(region.getId(), region);
         }
@@ -267,7 +241,7 @@ public class LateralDrawerActivity {
         }
 
         // Ajouter chaque région et ses réseaux
-        for (SpottedRegionData region : regions) {
+        for (SpottedRegionData region : regionList) {
             List<SpottedNetworkData> regionNetworks = networksByRegion.get(region.getId());
             if (regionNetworks == null || regionNetworks.isEmpty()) {
                 continue; // Pas de réseaux dans cette région
@@ -360,6 +334,46 @@ public class LateralDrawerActivity {
                 regionNetworksContainer.addView(row);
             }
         }
+
+        // Synchroniser l'état initial du switch maître avec l'état réel de tous les switches réseau
+        boolean areAllInitiallyChecked = !switches.isEmpty();
+        for (MaterialSwitch mSwitch : switches) {
+            if (!mSwitch.isChecked()) {
+                areAllInitiallyChecked = false;
+                break;
+            }
+        }
+        isUpdatingMasterSwitch = true;
+        msShowToggle.setChecked(areAllInitiallyChecked);
+        isUpdatingMasterSwitch = false;
+
+        msShowToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isUpdatingMasterSwitch) return;
+            isBulkUpdate = true;
+
+            ArrayList<String> networksName = new ArrayList<>();
+            for (MaterialSwitch ms : switches) {
+                ms.setChecked(isChecked);
+                String networkRef = ms.getTag().toString();
+                filters.put(networkRef, isChecked);
+                networksName.add(networkRef);
+            }
+
+            isBulkUpdate = false;
+            saveManager.saveAllNetworksVisibility(networksName, isChecked);
+
+            context.getFetcher().fetchMarkers(new FetchingManager.OnMarkersListener() {
+                @Override
+                public void onResponseMarkersListener(List<MarkerStandardized> markerStandardizedList) {
+                    context.getMarkerArtist().showMarkers(markerStandardizedList);
+                }
+
+                @Override
+                public void onErrorMarkersListener(String error) {
+                    Log.e(TAG, "Erreur lors de la récupération des données markers" + error);
+                }
+            });
+        });
     }
 
     /**
@@ -378,7 +392,7 @@ public class LateralDrawerActivity {
             TextView noFavoritesText = new TextView(context);
             noFavoritesText.setText(R.string.no_favorites_message);
             noFavoritesText.setTextSize(16);
-            noFavoritesText.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray));
+            noFavoritesText.setTextColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
             noFavoritesText.setPadding(16, 16, 16, 16);
             favoritesContainer.addView(noFavoritesText);
             return;
@@ -481,10 +495,16 @@ public class LateralDrawerActivity {
      * @return true si le réseau est visible, false sinon
      */
     public boolean isNetworkVisible(String networkRef) {
+        if (networkRef == null || networkRef.isEmpty()) {
+            return true;
+        }
         if (filters.isEmpty()) {
-            return saveManager != null && saveManager.loadNetworkFilter(networkRef);
+            return saveManager == null || saveManager.loadNetworkFilter(networkRef);
         }
         Boolean networkVisibility = filters.get(networkRef);
-        return networkVisibility != null && networkVisibility;
+        if (networkVisibility == null) {
+            return saveManager == null || saveManager.loadNetworkFilter(networkRef);
+        }
+        return networkVisibility;
     }
 }

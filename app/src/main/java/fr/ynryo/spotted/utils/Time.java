@@ -128,14 +128,14 @@ public class Time implements Comparable<Time> {
 
     @Nullable
     public static Time calculateTimeWithoutDelay(@NonNull Time expectedTime, @NonNull Long delayMinutes) {
-        if (delayMinutes < 0) return null;
+        if (delayMinutes < 0 || expectedTime.localTime == null) return null;
         return new Time(expectedTime.localTime.minusMinutes(delayMinutes));
     }
 
     @Nullable
     public static Time calculateTimeWithoutAdvance(@NonNull Time expectedTime, @NonNull Long advanceMinutes) {
-        if (advanceMinutes > 0) return null;
-        return new Time(expectedTime.localTime.plusMinutes(advanceMinutes));
+        if (advanceMinutes > 0 || expectedTime.localTime == null) return null;
+        return new Time(expectedTime.localTime.plusMinutes(Math.abs(advanceMinutes)));
     }
 
     /**

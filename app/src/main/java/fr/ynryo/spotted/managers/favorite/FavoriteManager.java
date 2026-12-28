@@ -72,8 +72,8 @@ public class FavoriteManager {
     public void setFavoriteButton(FloatingActionButton favoriteButton, MarkerStandardized mData) {
         this.favoriteButton = favoriteButton;
         if (this.favoriteButton == null) return;
-        if (mData.isTrain()) this.favoriteButton.setVisibility(View.GONE); //temp pour éviter les bugs
-        if (isFavorite(mData)) this.favoriteButton.setImageResource(R.drawable.icon_favorite_fill);
+        this.favoriteButton.setVisibility(mData.isTrain() ? View.GONE : View.VISIBLE); //temp pour éviter les bugs
+        this.favoriteButton.setImageResource(isFavorite(mData) ? R.drawable.icon_favorite_fill : R.drawable.icon_favorite);
         this.favoriteButton.setOnClickListener(view -> toggleFavorite(mData));
     }
 }

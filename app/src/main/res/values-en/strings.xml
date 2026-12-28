@@ -3,6 +3,8 @@
     <string name="nexts_stops">Next stops</string>
     <string name="start_time">Departure time</string>
     <string name="network_error">Network error</string>
+    <string name="network_error_subtitle">Unable to load data. Please check your connection.</string>
+    <string name="retry">Retry</string>
     <string name="no_data">No data</string>
     <string name="center_map_on_loc">Center map</string>
     <string name="vehicle_position">Vehicle position marker</string>
@@ -30,4 +32,14 @@
     <string name="clear_route_desc">Clear route path</string>
     <string name="platform_label">Platform</string>
     <string name="change_layers">Changer de couche GPS</string>
+    <string name="unscheduled_stop">Additional stop</string>
+    <string name="skipped_stop">Stop removed</string>
+    <string name="um_unit_pill">Unit %1$d</string>
+    <string name="um_unit_pill_with_line">%1$d · %2$s</string>
+    <string name="um_split_train_towards">%1$s to %2$s</string>
+    <string name="um_split_towards">Unit %1$d to %2$s</string>
+    <string name="um_split_train_terminus">%1$s terminates here</string>
+    <string name="um_split_terminus">Unit %1$d terminates here</string>
+    <string name="um_split_train_continues">%1$s continues to %2$s</string>
+    <string name="um_split_continues">Unit %1$d continues to %2$s</string>
 </resources>

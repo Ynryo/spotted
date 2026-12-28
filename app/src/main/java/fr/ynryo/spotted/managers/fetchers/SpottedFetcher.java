@@ -10,9 +10,12 @@ import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 
+import fr.ynryo.spotted.BuildConfig;
 import fr.ynryo.spotted.apiResponsesPOJO.journey.SpottedJourneyDetails;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkerData;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkersResponse;
+import fr.ynryo.spotted.apiResponsesPOJO.network.SpottedNetworkData;
+import fr.ynryo.spotted.apiResponsesPOJO.region.SpottedRegionData;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.genericMarkerDatas.VehicleType;
 import fr.ynryo.spotted.managers.FetchingManager;
@@ -23,7 +26,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Fetcher dédié aux appels vers l'API d'agrégation Spotted (https://api.spotted.ynryo.fr/v1/)
+ * Fetcher dédié aux appels vers l'API d'agrégation Spotted (<a href="https://api.spotted.ynryo.fr/v1/">https://api.spotted.ynryo.fr/v1/</a>)
  */
 public class SpottedFetcher {
     private static final String TAG = "SpottedFetcher";
@@ -43,6 +46,13 @@ public class SpottedFetcher {
      * @param listener Callback notifié avec la liste des marqueurs standardisés ou l'erreur survenue
      */
     public void fetchMarkers(LatLngBounds bounds, FetchingManager.OnMarkersListener listener) {
+        if (BuildConfig.DEBUG && SpottedMockData.MOCK_UM_ENABLED) {
+            if (listener != null) {
+                listener.onResponseMarkersListener(SpottedMockData.getMockMarkers());
+            }
+            return;
+        }
+
         if (bounds == null) {
             Log.w(TAG, "fetchMarkers: bounds sont null");
             if (listener == null) return;
@@ -109,6 +119,16 @@ public class SpottedFetcher {
      * @param listener           Callback notifié avec le marqueur enrichi ou l'erreur survenue
      */
     public void fetchVehicleStopsInfo(MarkerStandardized markerStandardized, FetchingManager.OnVehicleDetailsListener listener) {
+        if (BuildConfig.DEBUG && SpottedMockData.MOCK_UM_ENABLED
+                && markerStandardized != null
+                && SpottedMockData.isMockMarkerId(markerStandardized.getId())) {
+            SpottedJourneyDetails mockDetails = SpottedMockData.getMockJourneyDetails(markerStandardized.getId());
+            if (mockDetails != null && listener != null) {
+                markerStandardized.setJourneyDetails(mockDetails);
+                listener.onResponseVehicleDetailsListener(markerStandardized);
+                return;
+            }
+        }
         try {
             String encodedId = URLEncoder.encode(markerStandardized.getId(), "UTF-8");
             apiService.getJourneyDetails(encodedId).enqueue(new Callback<>() {
@@ -136,6 +156,74 @@ public class SpottedFetcher {
             Log.e(TAG, "fetchVehicleStopsInfo exception: " + e.getMessage(), e);
             if (listener == null) return;
             listener.onErrorVehicleDetailsListener(e.getMessage());
+        }
+    }
+
+
+
+    /**
+     * Récupère la liste de l'ensemble des réseaux de transport disponibles.
+     *
+     * @param listener Callback notifié avec la liste des {@link SpottedNetworkData}
+     */
+    public void fetchNetworks(FetchingManager.OnNetworkListener listener) {
+        try {
+            apiService.getNetworks().enqueue(new Callback<>() {
+                @Override
+                public void onResponse(@NonNull Call<List<SpottedNetworkData>> call, @NonNull Response<List<SpottedNetworkData>> response) {
+                    if (listener == null) return;
+                    if (response.isSuccessful() && response.body() != null) {
+                        listener.onResponseNetworkListener(response.body());
+                    } else {
+                        Log.e(TAG, "fetchNetworks code erreur: " + response.code());
+                        listener.onErrorNetworkListener("Code erreur: " + response.code());
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<List<SpottedNetworkData>> call, @NonNull Throwable t) {
+                    Log.e(TAG, "fetchNetworks échec: " + t.getMessage(), t);
+                    if (listener == null) return;
+                    listener.onErrorNetworkListener(t.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "fetchNetworks exception: " + e.getMessage(), e);
+            if (listener == null) return;
+            listener.onErrorNetworkListener(e.getMessage());
+        }
+    }
+
+    /**
+     * Récupère la liste des régions disponibles sur Bus-Tracker.
+     *
+     * @param listener Callback notifié avec la liste des {@link SpottedRegionData}
+     */
+    public void fetchRegions(FetchingManager.OnRegionsListener listener) {
+        try {
+            apiService.getRegions().enqueue(new Callback<>() {
+                @Override
+                public void onResponse(@NonNull Call<List<SpottedRegionData>> call, @NonNull Response<List<SpottedRegionData>> response) {
+                    if (listener == null) return;
+                    if (response.isSuccessful() && response.body() != null) {
+                        listener.onResponseRegionsListener(response.body());
+                    } else {
+                        Log.e(TAG, "fetchRegions code erreur: " + response.code());
+                        listener.onErrorRegionsListener("Erreur régions: " + response.code());
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<List<SpottedRegionData>> call, @NonNull Throwable t) {
+                    Log.e(TAG, "fetchRegions échec: " + t.getMessage(), t);
+                    if (listener == null) return;
+                    listener.onErrorRegionsListener(t.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "fetchRegions exception: " + e.getMessage(), e);
+            if (listener == null) return;
+            listener.onErrorRegionsListener(e.getMessage());
         }
     }
 

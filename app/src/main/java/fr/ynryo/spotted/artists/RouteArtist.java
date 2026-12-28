@@ -4,7 +4,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -26,29 +25,31 @@ import java.util.List;
 
 import fr.ynryo.spotted.MainActivity;
 import fr.ynryo.spotted.R;
-import fr.ynryo.spotted.apiResponsesPOJO.path.SpottedPathPoint;
 import fr.ynryo.spotted.apiResponsesPOJO.path.SpottedPathResponse;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStop;
+import fr.ynryo.spotted.utils.Colors;
 
 public class RouteArtist {
     private final static String TAG = "RouteArtist";
+    public static final float MIN_ZOOM_FOR_STOPS = 12.5f;
     private final MainActivity context;
     private String currentMarkerId;
     private Polyline currentRoutePolyline;
     private final List<Polyline> cancelledRoutePolylines = new ArrayList<>();
     private final List<Marker> stopMarkers = new ArrayList<>();
+    private Boolean lastStopsVisible = null;
 
     public RouteArtist(MainActivity context) {
         this.context = context;
     }
 
     public void drawVehicleRoute(MarkerStandardized mData) {
-        if (mData == null || mData.getMarkerDataRoute() == null) return;
+        if (mData == null || mData.getMarkerDataRoute() == null || context.getMap() == null) return;
 
         PolylineOptions options = new PolylineOptions()
                 .width(16f)
-                .color(Color.parseColor(mData.getFillColor() != null ? mData.getFillColor() : "#424242"))
+                .color(Colors.parseColorOrDefault(mData.getFillColor(), 0xFF424242))
                 .geodesic(true)
                 .zIndex(2.0f);
 
@@ -102,8 +103,13 @@ public class RouteArtist {
         for (Marker m : stopMarkers) m.remove();
         stopMarkers.clear();
 
+        if (context.getMap() == null) return;
+
         List<MarkerStop> stops = mData.getStops();
         if (stops == null || stops.isEmpty()) return;
+
+        boolean visible = isZoomSufficientForStops(context.getMap().getCameraPosition().zoom);
+        lastStopsVisible = visible;
 
         for (MarkerStop stop : stops) {
             if (stop.getLatitude() == 0 && stop.getLongitude() == 0) continue;
@@ -115,29 +121,49 @@ public class RouteArtist {
                     .icon(icon)
                     .anchor(0.0f, 0.5f) // label à droite du point
                     .flat(false)
+                    .visible(visible)
                     .zIndex(3f));
             if (marker != null) stopMarkers.add(marker);
+        }
+    }
+
+    public boolean isZoomSufficientForStops(float zoom) {
+        return zoom >= MIN_ZOOM_FOR_STOPS;
+    }
+
+    public void updateStopMarkersVisibility(float zoom) {
+        if (stopMarkers.isEmpty()) return;
+        boolean visible = isZoomSufficientForStops(zoom);
+        if (lastStopsVisible != null && lastStopsVisible == visible) return;
+        lastStopsVisible = visible;
+        for (Marker m : stopMarkers) {
+            if (m != null) {
+                m.setVisible(visible);
+            }
         }
     }
 
     private BitmapDescriptor createStopIcon(String stopName, MarkerStandardized mData) {
         View view = LayoutInflater.from(context).inflate(R.layout.stop_marker, null);
 
+        int fillColor = Colors.parseColorOrDefault(mData.getFillColor(), 0xFF424242);
+        int textColor = Colors.parseColorOrDefault(mData.getTextColor(), Color.WHITE);
+
         //point
         View dot = view.findViewById(R.id.stop_dot);
         GradientDrawable dotDrawable = new GradientDrawable();
         dotDrawable.setShape(GradientDrawable.OVAL);
         dotDrawable.setColor(Color.WHITE);
-        dotDrawable.setStroke((int) (3 * context.getResources().getDisplayMetrics().density), mData.getFillColor() != null ? Color.parseColor(mData.getFillColor()) : Color.parseColor("#424242"));
+        dotDrawable.setStroke((int) (3 * context.getResources().getDisplayMetrics().density), fillColor);
         dot.setBackground(dotDrawable);
 
         //background label
         TextView tvName = view.findViewById(R.id.stop_name);
         tvName.setText(stopName);
-        tvName.setTextColor(mData.getTextColor() != null ? Color.parseColor(mData.getTextColor()) : Color.parseColor("#424242"));
+        tvName.setTextColor(textColor);
         GradientDrawable labelDrawable = new GradientDrawable();
         labelDrawable.setShape(GradientDrawable.RECTANGLE);
-        labelDrawable.setColor(mData.getFillColor() != null ? Color.parseColor(mData.getFillColor()) : Color.parseColor("#424242"));
+        labelDrawable.setColor(fillColor);
         labelDrawable.setAlpha(220);
         labelDrawable.setCornerRadius(8);
         tvName.setBackground(labelDrawable);
@@ -163,6 +189,7 @@ public class RouteArtist {
         cancelledRoutePolylines.clear();
         for (Marker m : stopMarkers) m.remove();
         stopMarkers.clear();
+        lastStopsVisible = null;
         currentMarkerId = null;
     }
 

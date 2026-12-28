@@ -9,7 +9,6 @@ import fr.ynryo.spotted.apiResponsesPOJO.network.SpottedNetworkData;
 import fr.ynryo.spotted.apiResponsesPOJO.region.SpottedRegionData;
 import fr.ynryo.spotted.apiResponsesPOJO.version.YnryoVersionResponse;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
-import fr.ynryo.spotted.managers.fetchers.BusTrackerFetcher;
 import fr.ynryo.spotted.managers.fetchers.SpottedFetcher;
 import fr.ynryo.spotted.managers.fetchers.YnryoFetcher;
 
@@ -22,13 +21,11 @@ public class FetchingManager {
     private static final String TAG = "FetchingManager";
     private final MainActivity context;
     private final SpottedFetcher spottedFetcher;
-    private final BusTrackerFetcher busTrackerFetcher;
     private final YnryoFetcher ynryoFetcher;
 
     public FetchingManager(MainActivity context) {
         this.context = context;
         this.spottedFetcher = new SpottedFetcher();
-        this.busTrackerFetcher = new BusTrackerFetcher();
         this.ynryoFetcher = new YnryoFetcher();
     }
 
@@ -75,9 +72,16 @@ public class FetchingManager {
     }
 
     public void fetchMarkers(String lineId, OnMarkersListener listener) {
-        if (context.getMap() == null) return;
-        LatLngBounds bounds = context.getMap().getProjection().getVisibleRegion().latLngBounds;
-        spottedFetcher.fetchMarkers(bounds, listener);
+        if (context.getMap() == null) {
+            if (listener != null) listener.onErrorMarkersListener("Map is not ready");
+            return;
+        }
+        try {
+            LatLngBounds bounds = context.getMap().getProjection().getVisibleRegion().latLngBounds;
+            spottedFetcher.fetchMarkers(bounds, listener);
+        } catch (Exception e) {
+            if (listener != null) listener.onErrorMarkersListener(e.getMessage());
+        }
     }
 
     // ==================== FETCH VEHICLE DETAILS ====================
@@ -87,12 +91,12 @@ public class FetchingManager {
 
     // ==================== FETCH NETWORKS ====================
     public void fetchNetworks(OnNetworkListener listener) {
-        busTrackerFetcher.fetchNetworks(listener);
+        spottedFetcher.fetchNetworks(listener);
     }
 
     // ==================== FETCH REGIONS ====================
     public void fetchRegions(OnRegionsListener listener) {
-        busTrackerFetcher.fetchRegions(listener);
+        spottedFetcher.fetchRegions(listener);
     }
 
     // ==================== FETCH VERSION ====================
