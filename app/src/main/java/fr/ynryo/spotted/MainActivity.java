@@ -133,9 +133,11 @@ public class MainActivity extends AppCompatActivity implements GoogleMap.OnCamer
         fetcher.fetchRegions(new FetchingManager.OnRegionsListener() {
             @Override
             public void onResponseRegionsListener(List<SpottedRegionData> regions) {
+                if (isFinishing() || isDestroyed()) return;
                 fetcher.fetchNetworks(new FetchingManager.OnNetworkListener() {
                     @Override
                     public void onResponseNetworkListener(List<SpottedNetworkData> data) {
+                        if (isFinishing() || isDestroyed()) return;
                         pendingRegions = regions;
                         pendingNetworks = data;
                         isDataReady = true;
@@ -237,13 +239,15 @@ public class MainActivity extends AppCompatActivity implements GoogleMap.OnCamer
 
     @Override
     public void onCameraIdle() {
+        if (googleMap == null) return;
         fetchMarkers();
         markerArtist.updateMarkerRotations();
     }
 
     @Override
     public void onCameraMove() {
-        compassManager.updateAzimuth(googleMap.getCameraPosition().bearing);
+        if (googleMap == null) return;
+        if (compassManager != null) compassManager.updateAzimuth(googleMap.getCameraPosition().bearing);
     }
 
     @Override
@@ -278,16 +282,15 @@ public class MainActivity extends AppCompatActivity implements GoogleMap.OnCamer
     }
 
     private void fetchMarkers() {
-        if (isFetching) return; //pour eviter le double fetching qui corromps les données
+        if (isFetching || googleMap == null || isFinishing() || isDestroyed()) return; //pour eviter le double fetching qui corromps les données
         isFetching = true;
 
         fetcher.fetchMarkers(new FetchingManager.OnMarkersListener() {
             @Override
             public void onResponseMarkersListener(List<MarkerStandardized> markerStandardizedList) {
                 isFetching = false;
+                if (isFinishing() || isDestroyed()) return;
                 markerArtist.showMarkers(markerStandardizedList);
-                if (markerArtist.getMarkerIconCache().size() > 200)
-                    markerArtist.getMarkerIconCache().clear();
             }
 
             @Override

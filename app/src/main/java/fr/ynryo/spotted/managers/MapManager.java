@@ -193,7 +193,7 @@ public class MapManager implements OnMapReadyCallback {
     }
 
     private void fallbackToSavedPosition(@Nullable Runnable onAnimationFinished) {
-        if (googleMap == null) {
+        if (googleMap == null || context.getSaveManager() == null) {
             if (onAnimationFinished != null) onAnimationFinished.run();
             return;
         }
