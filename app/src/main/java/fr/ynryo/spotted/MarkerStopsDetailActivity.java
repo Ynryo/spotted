@@ -75,9 +75,16 @@ public class MarkerStopsDetailActivity {
                 @Override
                 public void onStateChanged(@NonNull View bottomSheet, int newState) {
                     if (newState == BottomSheetBehavior.STATE_HIDDEN) {
+                        if (context.getMapManager() != null) {
+                            context.getMapManager().setBottomPadding(0, true);
+                        }
                         if (context.getMarkerArtist() != null && context.getMarkerArtist().getRouteArtist() != null) {
                             context.getMarkerArtist().getRouteArtist().remove();
                         }
+                    } else if (newState == BottomSheetBehavior.STATE_COLLAPSED
+                            || newState == BottomSheetBehavior.STATE_HALF_EXPANDED
+                            || newState == BottomSheetBehavior.STATE_EXPANDED) {
+                        updateMapBottomPadding(bottomSheet);
                     }
                 }
 
@@ -151,6 +158,7 @@ public class MarkerStopsDetailActivity {
 
         behavior.setPeekHeight(calculatePeekHeight());
         behavior.setState(BottomSheetBehavior.STATE_HALF_EXPANDED);
+        applyHalfExpandedMapPadding();
 
         context.findViewById(R.id.btn_open_menu).setVisibility(View.GONE);
         context.findViewById(R.id.compass).setVisibility(View.GONE);
@@ -174,6 +182,8 @@ public class MarkerStopsDetailActivity {
             context.findViewById(R.id.changeMapStyle).setVisibility(View.VISIBLE);
         }
 
+        if (context.getMapManager() != null) context.getMapManager().setBottomPadding(0, true);
+
         MarkerArtist markerArtist = context.getMarkerArtist();
         if (markerArtist != null && markerArtist.getRouteArtist() != null) {
             markerArtist.getRouteArtist().remove();
@@ -183,6 +193,37 @@ public class MarkerStopsDetailActivity {
     private int calculatePeekHeight() {
         if (context == null) return 400;
         return context.dpToPx(130);
+    }
+
+    private void applyHalfExpandedMapPadding() {
+        if (context == null || context.getMapManager() == null || bottomSheetView == null || behavior == null) return;
+        if (!(bottomSheetView.getParent() instanceof View)) return;
+
+        int parentHeight = ((View) bottomSheetView.getParent()).getHeight();
+        if (parentHeight <= 0) {
+            bottomSheetView.post(this::applyHalfExpandedMapPadding);
+            return;
+        }
+
+        int targetHeight = Math.round(parentHeight * behavior.getHalfExpandedRatio());
+        int minVisibleMapPx = Math.max(behavior.getExpandedOffset(), context.dpToPx(84));
+        int maxPadding = Math.max(0, parentHeight - minVisibleMapPx);
+        context.getMapManager().setBottomPadding(Math.min(targetHeight, maxPadding), true);
+    }
+
+    private void updateMapBottomPadding(@NonNull View bottomSheet) {
+        if (context == null || context.getMapManager() == null) return;
+        if (!(bottomSheet.getParent() instanceof View)) return;
+
+        int parentHeight = ((View) bottomSheet.getParent()).getHeight();
+        if (parentHeight <= 0) return;
+
+        int coveredHeight = Math.max(0, parentHeight - bottomSheet.getTop());
+        int minVisibleMapPx = Math.max(behavior != null ? behavior.getExpandedOffset() : context.dpToPx(84), context.dpToPx(84));
+        int maxPadding = Math.max(0, parentHeight - minVisibleMapPx);
+        int bottomPadding = Math.min(coveredHeight, maxPadding);
+
+        context.getMapManager().setBottomPadding(bottomPadding, true);
     }
 
     private SpottedMarkerUnit findActiveUmUnit(MarkerStandardized markerStandardized) {
