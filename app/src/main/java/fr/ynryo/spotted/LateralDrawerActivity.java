@@ -172,16 +172,15 @@ public class LateralDrawerActivity {
     }
 
     /**
-     * Affiche un message d'erreur lorsque la récupération des données réseau échoue
+     * Affiche un écran d'erreur avec bouton de nouvel essai lorsque la récupération des données réseau échoue
      * @param networksContainer networksContainer
      */
     private void showNetworkError(LinearLayout networksContainer) {
         networksContainer.removeAllViews();
-        TextView tvError = new TextView(context);
-        tvError.setText(R.string.network_error);
-        tvError.setPadding(32, 32, 32, 32);
-        tvError.setTextColor(MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.WHITE));
-        networksContainer.addView(tvError);
+        View errorView = LayoutInflater.from(context).inflate(R.layout.view_network_error, networksContainer, false);
+        View btnRetry = errorView.findViewById(R.id.btnRetry);
+        if (btnRetry != null) btnRetry.setOnClickListener(v -> fetchAndPopulateNetworks());
+        networksContainer.addView(errorView);
     }
 
     /**

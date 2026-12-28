@@ -134,6 +134,7 @@ public class MarkerStopsDetailActivity {
         }
 
         bottomSheetView.findViewById(R.id.llStopsContent).setVisibility(View.INVISIBLE);
+        bottomSheetView.findViewById(R.id.networkErrorView).setVisibility(View.GONE);
         ((RecyclerView) bottomSheetView.findViewById(R.id.rvStops)).setAdapter(null);
         currentStopsAdapter = null;
         bottomSheetView.findViewById(R.id.journeyInfoSection).setVisibility(View.GONE);
@@ -363,11 +364,17 @@ public class MarkerStopsDetailActivity {
 
     private void setupLoader(View view, MarkerStandardized markerStandardized) {
         ProgressBar loader = view.findViewById(R.id.loader);
-        int fillColor = Color.parseColor(markerStandardized.getFillColor() != null ? markerStandardized.getFillColor() : "#424242");
+        SpottedMarkerUnit activeUnit = findActiveUmUnit(markerStandardized);
+        String fillColorStr = (activeUnit != null && activeUnit.getFillColor() != null && !activeUnit.getFillColor().isEmpty())
+                ? activeUnit.getFillColor()
+                : markerStandardized.getFillColor();
+        int fillColor = Colors.parseColorOrDefault(fillColorStr, 0xFF424242);
 
         loader.setVisibility(View.VISIBLE);
         loader.setIndeterminateTintList(ColorStateList.valueOf(fillColor));
 
+        View errorView = view.findViewById(R.id.networkErrorView);
+        if (errorView != null) errorView.setVisibility(View.GONE);
         view.findViewById(R.id.llStopsContent).setVisibility(View.INVISIBLE);
     }
 
@@ -407,7 +414,7 @@ public class MarkerStopsDetailActivity {
                 if (currentMarker != null && !Objects.equals(requestedId, currentMarker.getId())) return;
 
                 hideLoader(view);
-                showError(view);
+                showError(view, markerStandardized);
             }
         });
     }
@@ -489,13 +496,25 @@ public class MarkerStopsDetailActivity {
     }
 
     /**
-     * Show error from view
+     * Show error from view with retry action
      *
-     * @param view the view
+     * @param view               the view
+     * @param markerStandardized the marker to retry fetching
      */
-    private void showError(View view) {
-        TextView tvDest = view.findViewById(R.id.tvDestination);
-        tvDest.setText(R.string.network_error);
+    private void showError(View view, MarkerStandardized markerStandardized) {
+        view.findViewById(R.id.llStopsContent).setVisibility(View.GONE);
+
+        View errorView = view.findViewById(R.id.networkErrorView);
+        if (errorView != null) {
+            errorView.setVisibility(View.VISIBLE);
+            View btnRetry = errorView.findViewById(R.id.btnRetry);
+            if (btnRetry != null) {
+                btnRetry.setOnClickListener(v -> {
+                    setupLoader(view, markerStandardized);
+                    fetchVehicleData(markerStandardized, view);
+                });
+            }
+        }
     }
 
     // ==================== DISPLAY ====================

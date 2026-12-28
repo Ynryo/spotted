@@ -4,6 +4,8 @@
     <string name="start_time">Heure de départ</string>
     <string name="title_activity_maps" translatable="false">MapsActivity</string>
     <string name="network_error">Erreur de réseau</string>
+    <string name="network_error_subtitle">Impossible de charger les données. Vérifiez votre connexion.</string>
+    <string name="retry">Réessayer</string>
     <string name="no_data">Aucune donnée</string>
     <string name="center_map_on_loc">Centrer la position de la carte</string>
     <string name="vehicle_position">Marker de position du véhicule</string>
