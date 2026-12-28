@@ -26,7 +26,10 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import java.lang.ref.WeakReference;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import fr.ynryo.spotted.adapters.StopsAdapter;
 import fr.ynryo.spotted.apiResponsesPOJO.markers.SpottedMarkerUnit;
@@ -39,12 +42,17 @@ import fr.ynryo.spotted.genericMarkerDatas.MarkerStop;
 import fr.ynryo.spotted.glideModule.SvgLoader;
 import fr.ynryo.spotted.managers.FetchingManager;
 import fr.ynryo.spotted.utils.Colors;
+import fr.ynryo.spotted.utils.UmSplitDetector;
 
 public class MarkerStopsDetailActivity {
     private static final String TAG = "MarkerStopsDetailActivity";
     private final MainActivity context;
     private View bottomSheetView;
     private BottomSheetBehavior<View> behavior;
+    private final Map<String, MarkerStandardized> umUnitsCache = new HashMap<>();
+    private MarkerStandardized currentMarker;
+    private StopsAdapter currentStopsAdapter;
+    private int openSessionId = 0;
 
     public MarkerStopsDetailActivity(MainActivity context) {
         WeakReference<MainActivity> contextRef = new WeakReference<>(context);
@@ -101,13 +109,16 @@ public class MarkerStopsDetailActivity {
     }
 
     private void resetBottomSheet(boolean keepUmSelector) {
+        LinearLayout llTvLigneRow = bottomSheetView.findViewById(R.id.tvLigneRow);
+        llTvLigneRow.setVisibility(View.GONE);
+
         ImageView ivLogo = bottomSheetView.findViewById(R.id.ivNetworkLogo);
         ivLogo.setImageDrawable(null);
         ivLogo.setVisibility(View.GONE);
 
         TextView tvDestination = bottomSheetView.findViewById(R.id.tvDestination);
         tvDestination.setSelected(false);
-        tvDestination.setText(R.string.loading);
+        tvDestination.setText(null);
 
         if (!keepUmSelector) {
             LinearLayout umSelector = bottomSheetView.findViewById(R.id.umSelector);
@@ -117,6 +128,7 @@ public class MarkerStopsDetailActivity {
 
         bottomSheetView.findViewById(R.id.llStopsContent).setVisibility(View.INVISIBLE);
         ((RecyclerView) bottomSheetView.findViewById(R.id.rvStops)).setAdapter(null);
+        currentStopsAdapter = null;
         bottomSheetView.findViewById(R.id.journeyInfoSection).setVisibility(View.GONE);
 
         NestedScrollView nsvContent = bottomSheetView.findViewById(R.id.nsvContent);
@@ -127,6 +139,10 @@ public class MarkerStopsDetailActivity {
         if (this.context == null) return;
         if (bottomSheetView == null || behavior == null) initBottomSheet();
         if (bottomSheetView == null || behavior == null) return;
+
+        openSessionId++;
+        umUnitsCache.clear();
+        currentMarker = markerStandardized;
 
         resetBottomSheet(false);
         setupLineHeader(bottomSheetView, markerStandardized);
@@ -145,6 +161,11 @@ public class MarkerStopsDetailActivity {
     }
 
     public void close() {
+        openSessionId++;
+        umUnitsCache.clear();
+        currentMarker = null;
+        currentStopsAdapter = null;
+
         if (behavior != null) {
             behavior.setState(BottomSheetBehavior.STATE_HIDDEN);
             context.findViewById(R.id.btn_open_menu).setVisibility(View.VISIBLE);
@@ -294,23 +315,85 @@ public class MarkerStopsDetailActivity {
      * @param view               the view
      */
     private void fetchVehicleData(MarkerStandardized markerStandardized, View view) {
+        final int sessionId = openSessionId;
+        final String requestedId = markerStandardized.getId();
         context.getFetcher().fetchVehicleStopsInfo(markerStandardized, new FetchingManager.OnVehicleDetailsListener() {
             @Override
-            public void onResponseVehicleDetailsListener(MarkerStandardized markerStandardized) {
+            public void onResponseVehicleDetailsListener(MarkerStandardized loadedMarker) {
+                if (sessionId != openSessionId) return;
+                if (currentMarker != null && !Objects.equals(requestedId, currentMarker.getId())) return;
+
+                if (loadedMarker.getId() != null) {
+                    umUnitsCache.put(loadedMarker.getId(), snapshotForSplit(loadedMarker));
+                }
+
                 hideLoader(view);
 
-                if (context.getMarkerArtist() != null) context.getMarkerArtist().getRouteArtist().drawVehicleRoute(markerStandardized);
+                if (context.getMarkerArtist() != null) context.getMarkerArtist().getRouteArtist().drawVehicleRoute(loadedMarker);
 
-                showVehicleDetails(view, markerStandardized);
-                loadNetworkLogo(view, markerStandardized.getNetworkLogoHref());
+                showVehicleDetails(view, loadedMarker);
+                loadNetworkLogo(view, loadedMarker.getNetworkLogoHref());
+                fetchCoupledUnitsForSplits(loadedMarker, sessionId);
             }
 
             @Override
             public void onErrorVehicleDetailsListener(String error) {
+                if (sessionId != openSessionId) return;
+                if (currentMarker != null && !Objects.equals(requestedId, currentMarker.getId())) return;
+
                 hideLoader(view);
                 showError(view);
             }
         });
+    }
+
+    private void fetchCoupledUnitsForSplits(MarkerStandardized current, int sessionId) {
+        if (current == null || !current.isUM()) return;
+        List<SpottedMarkerUnit> units = current.getUnits();
+        if (units == null || units.size() <= 1) return;
+
+        for (SpottedMarkerUnit unit : units) {
+            if (unit == null || unit.getId() == null || unit.getId().equals(current.getId())) {
+                continue;
+            }
+            if (umUnitsCache.containsKey(unit.getId())) {
+                continue;
+            }
+
+            MarkerStandardized stub = new MarkerStandardized();
+            stub.setId(unit.getId());
+            stub.setUnits(units);
+            if (unit.getLineNumber() != null) stub.setLineNumber(unit.getLineNumber());
+            if (unit.getFillColor() != null) stub.setFillColor(unit.getFillColor());
+            if (unit.getColor() != null) stub.setTextColor(unit.getColor());
+
+            context.getFetcher().fetchVehicleStopsInfo(stub, new FetchingManager.OnVehicleDetailsListener() {
+                @Override
+                public void onResponseVehicleDetailsListener(MarkerStandardized loadedUnit) {
+                    if (sessionId != openSessionId) return;
+                    if (loadedUnit != null && loadedUnit.getId() != null) {
+                        umUnitsCache.put(loadedUnit.getId(), snapshotForSplit(loadedUnit));
+                    }
+                    if (currentMarker != null && currentStopsAdapter != null) {
+                        currentStopsAdapter.setUmSplits(UmSplitDetector.detectSplits(currentMarker, umUnitsCache));
+                    }
+                }
+
+                @Override
+                public void onErrorVehicleDetailsListener(String error) {
+                    // Une rame couplée indisponible n'empêche pas l'affichage de la rame courante.
+                }
+            });
+        }
+    }
+
+    private MarkerStandardized snapshotForSplit(MarkerStandardized source) {
+        MarkerStandardized copy = new MarkerStandardized();
+        copy.setId(source.getId());
+        copy.setDestination(source.getDestination());
+        copy.setUnits(source.getUnits());
+        copy.setStops(source.getStops() != null ? new ArrayList<>(source.getStops()) : new ArrayList<>());
+        return copy;
     }
 
     /**
@@ -337,6 +420,7 @@ public class MarkerStopsDetailActivity {
      */
     private void hideLoader(View view) {
         view.findViewById(R.id.loader).setVisibility(View.GONE);
+        view.findViewById(R.id.tvLigneRow).setVisibility(View.VISIBLE);
     }
 
     /**
@@ -449,7 +533,13 @@ public class MarkerStopsDetailActivity {
         rvStops.setLayoutManager(new LinearLayoutManager(context));
 
         List<MarkerStop> stops = markerStandardized.getStops() != null ? markerStandardized.getStops() : new ArrayList<>();
-        StopsAdapter adapter = new StopsAdapter(stops);
+        List<UmSplitDetector.UmSplit> splits = UmSplitDetector.detectSplits(markerStandardized, umUnitsCache);
+        StopsAdapter adapter = new StopsAdapter(
+                stops,
+                splits,
+                targetUnit -> switchToUnit(view, markerStandardized, targetUnit)
+        );
+        currentStopsAdapter = adapter;
         rvStops.setAdapter(adapter);
 
         view.findViewById(R.id.llStopsContent).setVisibility(View.VISIBLE);

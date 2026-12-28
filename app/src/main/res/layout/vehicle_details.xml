@@ -200,11 +200,10 @@
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="10dp"
-                            android:fontFamily="sans-serif-medium"
+                            android:layout_marginBottom="8dp"
+                            android:paddingVertical="4dp"
                             android:text="@string/journey_info_title"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="12sp" />
+                            android:textColor="?attr/colorOnSurface" />
 
                     <LinearLayout
                             android:layout_width="match_parent"

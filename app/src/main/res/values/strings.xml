@@ -90,4 +90,10 @@
     <string name="skipped_stop">Arrêt supprimé</string>
     <string name="um_unit_pill">Rame %1$d</string>
     <string name="um_unit_pill_with_line">%1$d · %2$s</string>
+    <string name="um_split_train_towards">%1$s vers %2$s</string>
+    <string name="um_split_towards">Rame %1$d vers %2$s</string>
+    <string name="um_split_train_terminus">Terminus %1$s</string>
+    <string name="um_split_terminus">Terminus de la rame %1$d</string>
+    <string name="um_split_train_continues">%1$s continue vers %2$s</string>
+    <string name="um_split_continues">Rame %1$d continue vers %2$s</string>
 </resources>
