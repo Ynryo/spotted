@@ -109,13 +109,16 @@ public class MarkerStopsDetailActivity {
     }
 
     private void resetBottomSheet(boolean keepUmSelector) {
+        LinearLayout llTvLigneRow = bottomSheetView.findViewById(R.id.tvLigneRow);
+        llTvLigneRow.setVisibility(View.GONE);
+
         ImageView ivLogo = bottomSheetView.findViewById(R.id.ivNetworkLogo);
         ivLogo.setImageDrawable(null);
         ivLogo.setVisibility(View.GONE);
 
         TextView tvDestination = bottomSheetView.findViewById(R.id.tvDestination);
         tvDestination.setSelected(false);
-        tvDestination.setText(R.string.loading);
+        tvDestination.setText(null);
 
         if (!keepUmSelector) {
             LinearLayout umSelector = bottomSheetView.findViewById(R.id.umSelector);
@@ -417,6 +420,7 @@ public class MarkerStopsDetailActivity {
      */
     private void hideLoader(View view) {
         view.findViewById(R.id.loader).setVisibility(View.GONE);
+        view.findViewById(R.id.tvLigneRow).setVisibility(View.VISIBLE);
     }
 
     /**
