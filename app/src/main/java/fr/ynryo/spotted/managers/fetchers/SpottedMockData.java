@@ -24,7 +24,7 @@ import fr.ynryo.spotted.genericMarkerDatas.VehicleType;
  * - Véhicule simple non-UM (BUS::MOCK_SINGLE)
  */
 public final class SpottedMockData {
-    public static final boolean MOCK_UM_ENABLED = true;
+    public static final boolean MOCK_UM_ENABLED = false;
     public static final LatLng MOCK_CENTER = new LatLng(48.8443, 2.3744);
 
     private static final Gson GSON = new Gson();
