@@ -45,6 +45,7 @@ public class MapManager implements OnMapReadyCallback {
     private GoogleMap googleMap;
     private boolean isMapReady = false;
     private OnMapReadyListener onMapReadyListener;
+    private int currentBottomPadding = 0;
 
     public interface OnMapReadyListener {
         void onMapConfigured(@NonNull GoogleMap googleMap);
@@ -100,6 +101,25 @@ public class MapManager implements OnMapReadyCallback {
 
         // Activation de la couche de localisation si permise
         if (hasLocationPermission()) enableMyLocationLayer();
+        if (currentBottomPadding > 0) googleMap.setPadding(0, 0, 0, currentBottomPadding);
+    }
+
+    public void setBottomPadding(int bottomPaddingPx) {
+        setBottomPadding(bottomPaddingPx, true);
+    }
+
+    public void setBottomPadding(int bottomPaddingPx, boolean animate) {
+        int clamped = Math.max(0, bottomPaddingPx);
+        if (googleMap == null) {
+            this.currentBottomPadding = clamped;
+            return;
+        }
+        if (Math.abs(clamped - this.currentBottomPadding) <= 2) return;
+        LatLng currentTarget = googleMap.getCameraPosition().target;
+        this.currentBottomPadding = clamped;
+        googleMap.setPadding(0, 0, 0, clamped);
+        if (animate) googleMap.animateCamera(CameraUpdateFactory.newLatLng(currentTarget), 250, null);
+        else googleMap.moveCamera(CameraUpdateFactory.newLatLng(currentTarget));
     }
 
     public boolean hasLocationPermission() {
