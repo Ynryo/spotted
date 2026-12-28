@@ -185,13 +185,37 @@ public class MarkerStopsDetailActivity {
         return context.dpToPx(130);
     }
 
+    private SpottedMarkerUnit findActiveUmUnit(MarkerStandardized markerStandardized) {
+        if (markerStandardized == null || !markerStandardized.isUM()) return null;
+        List<SpottedMarkerUnit> units = markerStandardized.getUnits();
+        if (units == null || units.isEmpty()) return null;
+
+        for (SpottedMarkerUnit unit : units) {
+            if (unit != null && markerStandardized.getId() != null && markerStandardized.getId().equals(unit.getId())) {
+                return unit;
+            }
+        }
+        return units.get(0);
+    }
+
     private void setupLineHeader(View view, MarkerStandardized markerStandardized) {
         TextView tvLigne = view.findViewById(R.id.tvLigneNumero);
-        String lineNumber = markerStandardized.getLineNumber();
+        SpottedMarkerUnit activeUnit = findActiveUmUnit(markerStandardized);
+
+        String lineNumber = (activeUnit != null && activeUnit.getLineNumber() != null && !activeUnit.getLineNumber().isEmpty())
+                ? activeUnit.getLineNumber()
+                : markerStandardized.getLineNumber();
         tvLigne.setText(lineNumber);
 
-        int fillColor = Color.parseColor(markerStandardized.getFillColor() != null ? markerStandardized.getFillColor() : "#424242");
-        int textColor = Color.parseColor(markerStandardized.getTextColor() != null ? markerStandardized.getTextColor() : "#FFFFFF");
+        String fillColorStr = (activeUnit != null && activeUnit.getFillColor() != null && !activeUnit.getFillColor().isEmpty())
+                ? activeUnit.getFillColor()
+                : markerStandardized.getFillColor();
+        String textColorStr = (activeUnit != null && activeUnit.getColor() != null && !activeUnit.getColor().isEmpty())
+                ? activeUnit.getColor()
+                : markerStandardized.getTextColor();
+
+        int fillColor = Colors.parseColorOrDefault(fillColorStr, 0xFF424242);
+        int textColor = Colors.parseColorOrDefault(textColorStr, Color.WHITE);
 
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(context.dpToPx(8));
@@ -445,8 +469,8 @@ public class MarkerStopsDetailActivity {
         context.getFollowManager().setFollowButton(view.findViewById(R.id.followButton), markerStandardized.getId());
         context.getFavoriteManager().setFavoriteButton(view.findViewById(R.id.favoriteButton), markerStandardized);
 
+        setupLineHeader(view, markerStandardized);
         setupDestinationText(view, markerStandardized);
-        setupJourneyInfoSection(view, markerStandardized);
         setupStopsList(view, markerStandardized);
     }
 

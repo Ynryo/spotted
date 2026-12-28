@@ -41,9 +41,14 @@ import fr.ynryo.spotted.R;
 import fr.ynryo.spotted.genericMarkerDatas.MarkerStandardized;
 import fr.ynryo.spotted.managers.FetchingManager;
 import fr.ynryo.spotted.managers.FollowManager;
+import fr.ynryo.spotted.utils.Colors;
 
 public class MarkerArtist {
     private static final String TAG = "MarkerArtist";
+    private static final float MIN_ZOOM_FOR_BUS_TRAM = 10f;
+    private static final int MAX_RENDERED_MARKERS = 400;
+    private static final int MAX_ICON_CACHE_SIZE = 200;
+    private static final float BEARING_CACHE_BUCKET_DEGREES = 10f;
     private View cachedMarkerView;
     private View cachedUmMarkerView;
     private final MainActivity context;
@@ -83,9 +88,14 @@ public class MarkerArtist {
 
         List<MarkerStandardized> displayList = markerStandardizedList;
 
+        float currentZoom = googleMap.getCameraPosition().zoom;
+        boolean showBusTram = currentZoom >= MIN_ZOOM_FOR_BUS_TRAM;
+
         Set<String> fetchedMarkerIds = new HashSet<>();
         for (MarkerStandardized fetchedMarkerStandardized : displayList) { //on met tout les markers dans une liste
-            fetchedMarkerIds.add(fetchedMarkerStandardized.getId());
+            if (fetchedMarkerStandardized != null && fetchedMarkerStandardized.getId() != null) {
+                fetchedMarkerIds.add(fetchedMarkerStandardized.getId());
+            }
         }
 
         //on nettoie les marker qui sont plus dans le fetch
@@ -107,11 +117,16 @@ public class MarkerArtist {
         }
 
         //traitement des markers fetch
+        int renderedCount = 0;
         for (MarkerStandardized fetchedMarkerStandardized : displayList) {
+            if (fetchedMarkerStandardized == null || fetchedMarkerStandardized.getId() == null) continue;
             String id = fetchedMarkerStandardized.getId();
 
-            //on check par rapport au filtre réseau
-            if (!lateralDrawerActivity.isNetworkVisible(fetchedMarkerStandardized.getNetworkRef())) {
+            // A très faible zoom (ex: vue France au 1er lancement), n'afficher que les trains pour éviter un pic OOM/ANR
+            boolean hiddenByZoom = !showBusTram && !fetchedMarkerStandardized.isTrain();
+
+            //on check par rapport au filtre réseau et au zoom
+            if (hiddenByZoom || !lateralDrawerActivity.isNetworkVisible(fetchedMarkerStandardized.getNetworkRef())) {
                 if (activeMarkers.containsKey(id)) {
                     // Filtré : on retire de l'affichage mais on garde follow/polyline car il existe
                     activeMarkers.get(id).remove();
@@ -120,6 +135,11 @@ public class MarkerArtist {
                 }
                 continue;
             }
+
+            if (renderedCount >= MAX_RENDERED_MARKERS && !activeMarkers.containsKey(id)) {
+                continue;
+            }
+            renderedCount++;
 
             float mapRotation = googleMap.getCameraPosition().bearing;
             LatLng position = new LatLng(fetchedMarkerStandardized.getLatitude(), fetchedMarkerStandardized.getLongitude());
@@ -131,13 +151,16 @@ public class MarkerArtist {
 
                     MarkerStandardized oldData = (MarkerStandardized) existingMarker.getTag();
                     if (oldData == null || !Objects.equals(oldData.getFillColor(), fetchedMarkerStandardized.getFillColor()) || !Objects.equals(oldData.getLineNumber(), fetchedMarkerStandardized.getLineNumber()) || Math.abs(oldData.getBearing() - fetchedMarkerStandardized.getBearing()) > 5) {
-                        existingMarker.setIcon(createMarkerBitmapDescriptor(fetchedMarkerStandardized, mapRotation, followManager.isFollowing(id)));
+                        BitmapDescriptor icon = createMarkerBitmapDescriptor(fetchedMarkerStandardized, mapRotation, followManager.isFollowing(id));
+                        if (icon != null) existingMarker.setIcon(icon);
                     }
 
                     existingMarker.setTag(fetchedMarkerStandardized);
                 }
             } else {
-                Marker newMarker = googleMap.addMarker(new MarkerOptions().position(position).icon(createMarkerBitmapDescriptor(fetchedMarkerStandardized, mapRotation, followManager.isFollowing(id))).anchor(0.5f, 0.3f).zIndex(4f));
+                BitmapDescriptor icon = createMarkerBitmapDescriptor(fetchedMarkerStandardized, mapRotation, followManager.isFollowing(id));
+                if (icon == null) continue;
+                Marker newMarker = googleMap.addMarker(new MarkerOptions().position(position).icon(icon).anchor(0.5f, 0.3f).zIndex(4f));
 
                 if (newMarker != null) {
                     newMarker.setTag(fetchedMarkerStandardized);
@@ -167,11 +190,12 @@ public class MarkerArtist {
     }
 
     public Bitmap createMarker(MarkerStandardized markerStandardized, float mapRotation, boolean shouldFollow) {
+        if (cachedMarkerView == null) return null;
         ImageView markerCircle = cachedMarkerView.findViewById(R.id.marker_circle);
         TextView lineNumberView = cachedMarkerView.findViewById(R.id.line_number);
 
-        int fillColor = Color.parseColor(markerStandardized.getFillColor() != null ? markerStandardized.getFillColor() : "#424242");
-        int textColor = Color.parseColor(markerStandardized.getTextColor() != null ? markerStandardized.getTextColor() : "#FFFFFF");
+        int fillColor = Colors.parseColorOrDefault(markerStandardized.getFillColor(), 0xFF424242);
+        int textColor = Colors.parseColorOrDefault(markerStandardized.getTextColor(), Color.WHITE);
         float bearing = markerStandardized.getBearing();
 
         Drawable drawable = ContextCompat.getDrawable(context, R.drawable.marker_circle);
@@ -200,9 +224,12 @@ public class MarkerArtist {
         markerCircle.setRotation(shouldFollow ? 0 : bearing - mapRotation);
 
         cachedMarkerView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        cachedMarkerView.layout(0, 0, cachedMarkerView.getMeasuredWidth(), cachedMarkerView.getMeasuredHeight());
+        int width = cachedMarkerView.getMeasuredWidth();
+        int height = cachedMarkerView.getMeasuredHeight();
+        if (width <= 0 || height <= 0) return null;
+        cachedMarkerView.layout(0, 0, width, height);
 
-        Bitmap bitmap = Bitmap.createBitmap(cachedMarkerView.getMeasuredWidth(), cachedMarkerView.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         cachedMarkerView.draw(canvas);
 
@@ -210,11 +237,12 @@ public class MarkerArtist {
     }
 
     public Bitmap createUmMarker(MarkerStandardized markerStandardized, float mapRotation, boolean shouldFollow) {
+        if (cachedUmMarkerView == null) return null;
         ImageView markerCircleUm = cachedUmMarkerView.findViewById(R.id.marker_circle_um);
         TextView lineNumberView = cachedUmMarkerView.findViewById(R.id.line_number);
 
-        int fillColor = Color.parseColor(markerStandardized.getFillColor() != null ? markerStandardized.getFillColor() : "#424242");
-        int textColor = Color.parseColor(markerStandardized.getTextColor() != null ? markerStandardized.getTextColor() : "#FFFFFF");
+        int fillColor = Colors.parseColorOrDefault(markerStandardized.getFillColor(), 0xFF424242);
+        int textColor = Colors.parseColorOrDefault(markerStandardized.getTextColor(), Color.WHITE);
         float bearing = markerStandardized.getBearing();
 
         Drawable drawable = ContextCompat.getDrawable(context, R.drawable.marker_circle_um);
@@ -243,9 +271,12 @@ public class MarkerArtist {
         markerCircleUm.setRotation(shouldFollow ? 0 : bearing - mapRotation);
 
         cachedUmMarkerView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        cachedUmMarkerView.layout(0, 0, cachedUmMarkerView.getMeasuredWidth(), cachedUmMarkerView.getMeasuredHeight());
+        int width = cachedUmMarkerView.getMeasuredWidth();
+        int height = cachedUmMarkerView.getMeasuredHeight();
+        if (width <= 0 || height <= 0) return null;
+        cachedUmMarkerView.layout(0, 0, width, height);
 
-        Bitmap bitmap = Bitmap.createBitmap(cachedUmMarkerView.getMeasuredWidth(), cachedUmMarkerView.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         cachedUmMarkerView.draw(canvas);
 
@@ -254,8 +285,8 @@ public class MarkerArtist {
 
 
     public BitmapDescriptor createMarkerBitmapDescriptor(MarkerStandardized markerStandardized, float mapRotation, boolean shouldFollow) {
-        String cacheKey = (markerStandardized.isUM() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineNumber() + "_" + (int) (markerStandardized.getBearing() - mapRotation) + "_" + shouldFollow;
-//        Log.d(TAG, "cacheKey=" + cacheKey + " isUm=" + markerStandardized.isUm() + " cacheHit=" + markerIconCache.containsKey(cacheKey));
+        int quantizedBearing = shouldFollow ? 0 : (Math.round((markerStandardized.getBearing() - mapRotation) / BEARING_CACHE_BUCKET_DEGREES) * (int) BEARING_CACHE_BUCKET_DEGREES);
+        String cacheKey = (markerStandardized.isUM() ? "UM_" : "US_") + markerStandardized.getFillColor() + "_" + markerStandardized.getLineNumber() + "_" + quantizedBearing + "_" + shouldFollow;
 
         if (markerIconCache.containsKey(cacheKey)) {
             return markerIconCache.get(cacheKey);
@@ -266,6 +297,11 @@ public class MarkerArtist {
             bitmap = createUmMarker(markerStandardized, mapRotation, shouldFollow);
         } else {
             bitmap = createMarker(markerStandardized, mapRotation, shouldFollow);
+        }
+        if (bitmap == null) return null;
+
+        if (markerIconCache.size() >= MAX_ICON_CACHE_SIZE) {
+            markerIconCache.clear();
         }
 
         BitmapDescriptor descriptor = BitmapDescriptorFactory.fromBitmap(bitmap);

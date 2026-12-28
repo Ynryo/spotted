@@ -72,9 +72,16 @@ public class FetchingManager {
     }
 
     public void fetchMarkers(String lineId, OnMarkersListener listener) {
-        if (context.getMap() == null) return;
-        LatLngBounds bounds = context.getMap().getProjection().getVisibleRegion().latLngBounds;
-        spottedFetcher.fetchMarkers(bounds, listener);
+        if (context.getMap() == null) {
+            if (listener != null) listener.onErrorMarkersListener("Map is not ready");
+            return;
+        }
+        try {
+            LatLngBounds bounds = context.getMap().getProjection().getVisibleRegion().latLngBounds;
+            spottedFetcher.fetchMarkers(bounds, listener);
+        } catch (Exception e) {
+            if (listener != null) listener.onErrorMarkersListener(e.getMessage());
+        }
     }
 
     // ==================== FETCH VEHICLE DETAILS ====================
