@@ -138,6 +138,32 @@ public class UmSplitDetectorTest {
     }
 
     @Test
+    public void detectsContinuationWhenOnlyOneRemainingStopOnCurrentUnit() {
+        List<SpottedMarkerUnit> units = Arrays.asList(unit("12357", "12357"), unit("6277", "6277"));
+        MarkerStandardized rameCourte = marker("12357", "Montpellier Sud de France", units, Collections.singletonList(
+                stop("FRMSF", "Montpellier Sud de France", null)
+        ));
+        MarkerStandardized rameLongue = marker("6277", "Perpignan", units, Arrays.asList(
+                stop("FRMSF", "Montpellier Sud de France", "20:25"),
+                stop("FRSET", "Sète", "20:45"),
+                stop("FRPGF", "Perpignan", null)
+        ));
+
+        Map<String, MarkerStandardized> cache = new HashMap<>();
+        cache.put("12357", rameCourte);
+        cache.put("6277", rameLongue);
+
+        List<UmSplitDetector.UmSplit> splits = UmSplitDetector.detectSplits(rameCourte, cache);
+        assertEquals(1, splits.size());
+        UmSplitDetector.UmSplit split = splits.get(0);
+        assertEquals(0, split.stopIndex);
+        assertEquals("6277", split.targetUnit.getId());
+        assertEquals("Perpignan", split.destination);
+        assertFalse(split.terminatesHere);
+        assertTrue(split.continuesAfterTerminus);
+    }
+
+    @Test
     public void returnsEmptyWhenSameTerminus() {
         List<SpottedMarkerUnit> units = Arrays.asList(unit("A", "TGV"), unit("B", "TGV"));
         List<MarkerStop> sameStops = Arrays.asList(

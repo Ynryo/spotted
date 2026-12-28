@@ -79,7 +79,7 @@ public final class UmSplitDetector {
 
         List<MarkerStop> currentStops = current.getStops();
         List<SpottedMarkerUnit> units = current.getUnits();
-        if (currentStops == null || currentStops.size() < 2 || units == null || units.size() <= 1) {
+        if (currentStops == null || currentStops.isEmpty() || units == null || units.size() <= 1) {
             return result;
         }
 
